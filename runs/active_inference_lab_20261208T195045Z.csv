@@ -1,0 +1,4 @@
+policy,steps,heavy_compute_calls,heavy_compute_rate,state_accuracy,mean_kl_to_bayes,mean_shift_detection_lag,episodic_buffer_size
+synchronous_poll,600,600,1.0,0.9867,0.0,0.88,0
+periodic_blind_sample,600,120,0.2,0.8967,0.4549,7.75,0
+surprise_gated_vfe,600,112,0.1867,0.955,0.1122,0.88,60

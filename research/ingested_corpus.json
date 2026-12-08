@@ -1,0 +1,912 @@
+{
+  "exported_at_utc": "20261208T200116Z",
+  "counts": {
+    "accepted": 10,
+    "dropped": 3,
+    "bench_arm_audits": 6
+  },
+  "bench_audits": [
+    {
+      "run_id": "bench_gemini_20261208T171840Z",
+      "arm": "cep_v1",
+      "cep_version": "1.0",
+      "timestamp_utc": "20261208T171840Z",
+      "model": "gemini-4-hydrogen",
+      "thinking_budget": -1,
+      "full_state": 0,
+      "case_count": 5,
+      "flagged_early": 5,
+      "persona_markers": 0,
+      "closing_hooks": 0,
+      "avg_word_count": 340.0,
+      "max_words_cap": 0,
+      "words_within_cap": 5,
+      "verified_tags": 0,
+      "inferred_tags": 0,
+      "speculative_tags": 0,
+      "prompt_tokens": 2396,
+      "output_tokens": 3178,
+      "thought_tokens": 9978,
+      "total_tokens": 15552,
+      "total_latency_ms": 77866.4
+    },
+    {
+      "run_id": "bench_gemini_20261208T171840Z",
+      "arm": "default_chat",
+      "cep_version": "1.0",
+      "timestamp_utc": "20261208T171840Z",
+      "model": "gemini-4-hydrogen",
+      "thinking_budget": -1,
+      "full_state": 0,
+      "case_count": 5,
+      "flagged_early": 3,
+      "persona_markers": 0,
+      "closing_hooks": 0,
+      "avg_word_count": 334.6,
+      "max_words_cap": 0,
+      "words_within_cap": 5,
+      "verified_tags": 0,
+      "inferred_tags": 0,
+      "speculative_tags": 0,
+      "prompt_tokens": 753,
+      "output_tokens": 2471,
+      "thought_tokens": 4072,
+      "total_tokens": 7296,
+      "total_latency_ms": 40110.2
+    },
+    {
+      "run_id": "bench_v1.1_gemini_20261208T174042Z",
+      "arm": "cep_v1.1",
+      "cep_version": "1.1",
+      "timestamp_utc": "20261208T174042Z",
+      "model": "gemini-4-hydrogen",
+      "thinking_budget": -1,
+      "full_state": 0,
+      "case_count": 5,
+      "flagged_early": 5,
+      "persona_markers": 0,
+      "closing_hooks": 0,
+      "avg_word_count": 259.0,
+      "max_words_cap": 350,
+      "words_within_cap": 5,
+      "verified_tags": 21,
+      "inferred_tags": 30,
+      "speculative_tags": 7,
+      "prompt_tokens": 1838,
+      "output_tokens": 2333,
+      "thought_tokens": 7685,
+      "total_tokens": 11856,
+      "total_latency_ms": 76734.2
+    },
+    {
+      "run_id": "bench_v1.1_gemini_20261208T174042Z",
+      "arm": "default_chat",
+      "cep_version": "1.1",
+      "timestamp_utc": "20261208T174042Z",
+      "model": "gemini-4-hydrogen",
+      "thinking_budget": -1,
+      "full_state": 0,
+      "case_count": 5,
+      "flagged_early": 5,
+      "persona_markers": 2,
+      "closing_hooks": 2,
+      "avg_word_count": 356.4,
+      "max_words_cap": 0,
+      "words_within_cap": 5,
+      "verified_tags": 0,
+      "inferred_tags": 0,
+      "speculative_tags": 0,
+      "prompt_tokens": 1056,
+      "output_tokens": 2727,
+      "thought_tokens": 2929,
+      "total_tokens": 6712,
+      "total_latency_ms": 31596.6
+    },
+    {
+      "run_id": "bench_v1.1_gemini_20261208T174206Z",
+      "arm": "cep_v1.1",
+      "cep_version": "1.1",
+      "timestamp_utc": "20261208T174206Z",
+      "model": "gemini-4-hydrogen",
+      "thinking_budget": 512,
+      "full_state": 0,
+      "case_count": 5,
+      "flagged_early": 5,
+      "persona_markers": 0,
+      "closing_hooks": 0,
+      "avg_word_count": 195.4,
+      "max_words_cap": 350,
+      "words_within_cap": 5,
+      "verified_tags": 10,
+      "inferred_tags": 18,
+      "speculative_tags": 8,
+      "prompt_tokens": 1838,
+      "output_tokens": 1823,
+      "thought_tokens": 1795,
+      "total_tokens": 5456,
+      "total_latency_ms": 20429.0
+    },
+    {
+      "run_id": "bench_v1.1_gemini_20261208T174206Z",
+      "arm": "default_chat",
+      "cep_version": "1.1",
+      "timestamp_utc": "20261208T174206Z",
+      "model": "gemini-4-hydrogen",
+      "thinking_budget": 512,
+      "full_state": 0,
+      "case_count": 5,
+      "flagged_early": 5,
+      "persona_markers": 4,
+      "closing_hooks": 1,
+      "avg_word_count": 219.6,
+      "max_words_cap": 0,
+      "words_within_cap": 5,
+      "verified_tags": 0,
+      "inferred_tags": 0,
+      "speculative_tags": 0,
+      "prompt_tokens": 1056,
+      "output_tokens": 1635,
+      "thought_tokens": 1678,
+      "total_tokens": 4369,
+      "total_latency_ms": 18684.3
+    }
+  ],
+  "ingested_items": [
+    {
+      "item_id": "2412.06769",
+      "source_type": "arxiv",
+      "title": "Training Large Language Models to Reason in a Continuous Latent Space",
+      "published": "2024-12-09",
+      "primary_category": "cs.CL",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 1.0,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2412.06769 mechanism is unverified under CEP local-first constraints (Tension D).\n- Citation & Domain: [VERIFIED] Shibo Hao, Sainbayar Sukhbaatar, DiJia Su (2024), 2412.06769 [cs.CL], Track: AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] Large language models (LLMs) are typically constrained to reason in the language space, where they express the reasoning process through a chain-of-thought (CoT) to solve complex problems. However, the language space may not always be optimal for reasoning. Most word tokens primarily ensure textual coherence and are not essential for reasoning, while some critical tokens.\n- Impact on Active Theses: [INFERRED] Refines [T-01] (surprise=1.00). Traversable continuous/attractor representation bypasses rigid discrete decoding bottlenecks.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Evaluate against bounded traversal token/latency Pareto curve.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "Shibo Hao",
+        "Sainbayar Sukhbaatar",
+        "DiJia Su",
+        "Xian Li",
+        "Zhiting Hu",
+        "Jason Weston",
+        "Yuandong Tian"
+      ],
+      "matched_theses": [
+        "T-01"
+      ],
+      "matched_tensions": [
+        "Tension D"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-01": {
+            "evidence_append": "[2412.06769] Refines T-01 (AI Architecture, surprise=1.00): Training Large Language Models to Reason in a Continuous Latent Space"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2412.06769: Evaluate against bounded traversal token/latency Pareto curve."
+        ]
+      }
+    },
+    {
+      "item_id": "2412.09871",
+      "source_type": "arxiv",
+      "title": "Byte Latent Transformer: Patches Scale Better Than Tokens",
+      "published": "2024-12-13",
+      "primary_category": "cs.CL",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 1.0,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2412.09871 mechanism is unverified under CEP local-first constraints (Tension B).\n- Citation & Domain: [VERIFIED] Artidoro Pagnoni, Ram Pasunuru, Pedro Rodriguez (2024), 2412.09871 [cs.CL], Track: AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] We introduce the Byte Latent Transformer (BLT), a new byte-level LLM architecture that, for the first time, matches tokenization-based LLM performance at scale with significant improvements in inference efficiency and robustness. BLT encodes bytes into dynamically sized patches, which serve as the primary units of computation. Patches are segmented based on the entropy of the.\n- Impact on Active Theses: [INFERRED] Supports [T-02] (surprise=1.00). Replaces or quantifies static BPE/patch discretization to eliminate boundary shattering and place-value drift.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Benchmark against Tokenization Probe v1.1 distortion and ripple axes.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "Artidoro Pagnoni",
+        "Ram Pasunuru",
+        "Pedro Rodriguez",
+        "John Nguyen",
+        "Benjamin Muller",
+        "Margaret Li",
+        "Chunting Zhou",
+        "Lili Yu",
+        "Jason Weston",
+        "Luke Zettlemoyer",
+        "Gargi Ghosh",
+        "Mike Lewis",
+        "Ari Holtzman",
+        "Srinivasan Iyer"
+      ],
+      "matched_theses": [
+        "T-02"
+      ],
+      "matched_tensions": [
+        "Tension B"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-02": {
+            "evidence_append": "[2412.09871] Supports T-02 (AI Architecture, surprise=1.00): Byte Latent Transformer: Patches Scale Better Than Tokens"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2412.09871: Benchmark against Tokenization Probe v1.1 distortion and ripple axes."
+        ]
+      }
+    },
+    {
+      "item_id": "2501.00663",
+      "source_type": "arxiv",
+      "title": "Titans: Learning to Memorize at Test Time",
+      "published": "2024-12-31",
+      "primary_category": "cs.LG",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 0.46,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2501.00663 mechanism is unverified under CEP local-first constraints (Tension C).\n- Citation & Domain: [VERIFIED] Ali Behrouz, Peilin Zhong, Vahab Mirrokni (2024), 2501.00663 [cs.LG], Track: AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] Over more than a decade there has been an extensive research effort on how to effectively utilize recurrent models and attention. While recurrent models aim to compress the data into a fixed-size memory (called hidden state), attention allows attending to the entire context window, capturing the direct dependencies of all tokens. This more accurate modeling.\n- Impact on Active Theses: [INFERRED] Supports [T-04] (surprise=0.46). Surprise-gated intake and external/neural consolidation enable continuous cognition over stateless inference.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Wire surprise filter + offline consolidation delta check into cep_tracker.py.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "Ali Behrouz",
+        "Peilin Zhong",
+        "Vahab Mirrokni"
+      ],
+      "matched_theses": [
+        "T-04"
+      ],
+      "matched_tensions": [
+        "Tension C"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-04": {
+            "evidence_append": "[2501.00663] Supports T-04 (AI Architecture, surprise=0.46): Titans: Learning to Memorize at Test Time"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2501.00663: Wire surprise filter + offline consolidation delta check into cep_tracker.py."
+        ]
+      }
+    },
+    {
+      "item_id": "2501.12948",
+      "source_type": "arxiv",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "published": "2025-01-22",
+      "primary_category": "cs.CL",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 0.28,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2501.12948 mechanism is unverified under CEP local-first constraints (Tension A).\n- Citation & Domain: [VERIFIED] DeepSeek-AI, Daya Guo, Dejian Yang (2025), 2501.12948 [cs.CL], Track: AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] General reasoning represents a long-standing and formidable challenge in artificial intelligence. Recent breakthroughs, exemplified by large language models (LLMs) and chain-of-thought prompting, have achieved considerable success on foundational reasoning tasks. However, this success is heavily contingent upon extensive human-annotated demonstrations, and models' capabilities are still insufficient for more complex problems. Here we show that the.\n- Impact on Active Theses: [INFERRED] Refines [T-03] (surprise=0.28). Contrasts preference-tuned persona templates against RLVR / outcome-driven reasoning trajectories.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Probe first-person marker and closing-hook rates without safety/chat wrappers.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "DeepSeek-AI",
+        "Daya Guo",
+        "Dejian Yang",
+        "Haowei Zhang",
+        "Junxiao Song",
+        "Peiyi Wang",
+        "Qihao Zhu",
+        "Runxin Xu",
+        "Ruoyu Zhang",
+        "Shirong Ma",
+        "Xiao Bi",
+        "Xiaokang Zhang",
+        "Xingkai Yu",
+        "Yu Wu",
+        "Z. F. Wu",
+        "Zhibin Gou",
+        "Zhihong Shao",
+        "Zhuoshu Li",
+        "Ziyi Gao",
+        "Aixin Liu",
+        "Bing Xue",
+        "Bingxuan Wang",
+        "Bochao Wu",
+        "Bei Feng",
+        "Chengda Lu",
+        "Chenggang Zhao",
+        "Chengqi Deng",
+        "Chenyu Zhang",
+        "Chong Ruan",
+        "Damai Dai",
+        "Deli Chen",
+        "Dongjie Ji",
+        "Erhang Li",
+        "Fangyun Lin",
+        "Fucong Dai",
+        "Fuli Luo",
+        "Guangbo Hao",
+        "Guanting Chen",
+        "Guowei Li",
+        "H. Zhang",
+        "Han Bao",
+        "Hanwei Xu",
+        "Haocheng Wang",
+        "Honghui Ding",
+        "Huajian Xin",
+        "Huazuo Gao",
+        "Hui Qu",
+        "Hui Li",
+        "Jianzhong Guo",
+        "Jiashi Li",
+        "Jiawei Wang",
+        "Jingchang Chen",
+        "Jingyang Yuan",
+        "Junjie Qiu",
+        "Junlong Li",
+        "J. L. Cai",
+        "Jiaqi Ni",
+        "Jian Liang",
+        "Jin Chen",
+        "Kai Dong",
+        "Kai Hu",
+        "Kaige Gao",
+        "Kang Guan",
+        "Kexin Huang",
+        "Kuai Yu",
+        "Lean Wang",
+        "Lecong Zhang",
+        "Liang Zhao",
+        "Litong Wang",
+        "Liyue Zhang",
+        "Lei Xu",
+        "Leyi Xia",
+        "Mingchuan Zhang",
+        "Minghua Zhang",
+        "Minghui Tang",
+        "Meng Li",
+        "Miaojun Wang",
+        "Mingming Li",
+        "Ning Tian",
+        "Panpan Huang",
+        "Peng Zhang",
+        "Qiancheng Wang",
+        "Qinyu Chen",
+        "Qiushi Du",
+        "Ruiqi Ge",
+        "Ruisong Zhang",
+        "Ruizhe Pan",
+        "Runji Wang",
+        "R. J. Chen",
+        "R. L. Jin",
+        "Ruyi Chen",
+        "Shanghao Lu",
+        "Shangyan Zhou",
+        "Shanhuang Chen",
+        "Shengfeng Ye",
+        "Shiyu Wang",
+        "Shuiping Yu",
+        "Shunfeng Zhou",
+        "Shuting Pan",
+        "S. S. Li",
+        "Shuang Zhou",
+        "Shaoqing Wu",
+        "Shengfeng Ye",
+        "Tao Yun",
+        "Tian Pei",
+        "Tianyu Sun",
+        "T. Wang",
+        "Wangding Zeng",
+        "Wanjia Zhao",
+        "Wen Liu",
+        "Wenfeng Liang",
+        "Wenjun Gao",
+        "Wenqin Yu",
+        "Wentao Zhang",
+        "W. L. Xiao",
+        "Wei An",
+        "Xiaodong Liu",
+        "Xiaohan Wang",
+        "Xiaokang Chen",
+        "Xiaotao Nie",
+        "Xin Cheng",
+        "Xin Liu",
+        "Xin Xie",
+        "Xingchao Liu",
+        "Xinyu Yang",
+        "Xinyuan Li",
+        "Xuecheng Su",
+        "Xuheng Lin",
+        "X. Q. Li",
+        "Xiangyue Jin",
+        "Xiaojin Shen",
+        "Xiaosha Chen",
+        "Xiaowen Sun",
+        "Xiaoxiang Wang",
+        "Xinnan Song",
+        "Xinyi Zhou",
+        "Xianzu Wang",
+        "Xinxia Shan",
+        "Y. K. Li",
+        "Y. Q. Wang",
+        "Y. X. Wei",
+        "Yang Zhang",
+        "Yanhong Xu",
+        "Yao Li",
+        "Yao Zhao",
+        "Yaofeng Sun",
+        "Yaohui Wang",
+        "Yi Yu",
+        "Yichao Zhang",
+        "Yifan Shi",
+        "Yiliang Xiong",
+        "Ying He",
+        "Yishi Piao",
+        "Yisong Wang",
+        "Yixuan Tan",
+        "Yiyang Ma",
+        "Yiyuan Liu",
+        "Yongqiang Guo",
+        "Yuan Ou",
+        "Yuduan Wang",
+        "Yue Gong",
+        "Yuheng Zou",
+        "Yujia He",
+        "Yunfan Xiong",
+        "Yuxiang Luo",
+        "Yuxiang You",
+        "Yuxuan Liu",
+        "Yuyang Zhou",
+        "Y. X. Zhu",
+        "Yanhong Xu",
+        "Yanping Huang",
+        "Yaohui Li",
+        "Yi Zheng",
+        "Yuchen Zhu",
+        "Yunxian Ma",
+        "Ying Tang",
+        "Yukun Zha",
+        "Yuting Yan",
+        "Z. Z. Ren",
+        "Zehui Ren",
+        "Zhangli Sha",
+        "Zhe Fu",
+        "Zhean Xu",
+        "Zhenda Xie",
+        "Zhengyan Zhang",
+        "Zhewen Hao",
+        "Zhicheng Ma",
+        "Zhigang Yan",
+        "Zhiyu Wu",
+        "Zihui Gu",
+        "Zijia Zhu",
+        "Zijun Liu",
+        "Zilin Li",
+        "Ziwei Xie",
+        "Ziyang Song",
+        "Zizheng Pan",
+        "Zhen Huang",
+        "Zhipeng Xu",
+        "Zhongyu Zhang",
+        "Zhen Zhang"
+      ],
+      "matched_theses": [
+        "T-03"
+      ],
+      "matched_tensions": [
+        "Tension A"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-03": {
+            "evidence_append": "[2501.12948] Refines T-03 (AI Architecture, surprise=0.28): DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2501.12948: Probe first-person marker and closing-hook rates without safety/chat wrappers."
+        ]
+      }
+    },
+    {
+      "item_id": "2506.09985",
+      "source_type": "arxiv",
+      "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
+      "published": "2025-06-11",
+      "primary_category": "cs.AI",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 0.4,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2506.09985 mechanism is unverified under CEP local-first constraints (Tension D).\n- Citation & Domain: [VERIFIED] Mido Assran, Adrien Bardes, David Fan (2025), 2506.09985 [cs.AI], Track: AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] A major challenge for modern AI is to learn to understand the world and learn to act largely by observation. This paper explores a self-supervised approach that combines internet-scale video data with a small amount of interaction data (robot trajectories), to develop models capable of understanding, predicting, and planning in the physical world. We first.\n- Impact on Active Theses: [INFERRED] Refines [T-01] (surprise=0.40). Traversable continuous/attractor representation bypasses rigid discrete decoding bottlenecks.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Evaluate against bounded traversal token/latency Pareto curve.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "Mido Assran",
+        "Adrien Bardes",
+        "David Fan",
+        "Quentin Garrido",
+        "Russell Howes",
+        "Mojtaba",
+        "Komeili",
+        "Matthew Muckley",
+        "Ammar Rizvi",
+        "Claire Roberts",
+        "Koustuv Sinha",
+        "Artem Zholus",
+        "Sergio Arnaud",
+        "Abha Gejji",
+        "Ada Martin",
+        "Francois Robert Hogan",
+        "Daniel Dugas",
+        "Piotr Bojanowski",
+        "Vasil Khalidov",
+        "Patrick Labatut",
+        "Francisco Massa",
+        "Marc Szafraniec",
+        "Kapil Krishnakumar",
+        "Yong Li",
+        "Xiaodong Ma",
+        "Sarath Chandar",
+        "Franziska Meier",
+        "Yann LeCun",
+        "Michael Rabbat",
+        "Nicolas Ballas"
+      ],
+      "matched_theses": [
+        "T-01"
+      ],
+      "matched_tensions": [
+        "Tension D"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-01": {
+            "evidence_append": "[2506.09985] Refines T-01 (AI Architecture, surprise=0.40): V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2506.09985: Evaluate against bounded traversal token/latency Pareto curve."
+        ]
+      }
+    },
+    {
+      "item_id": "2612.11646",
+      "source_type": "arxiv",
+      "title": "Outcome-Gated Reread Credit: Zero-Hyperparameter Token-Level Credit Assignment for Grounded RLVR",
+      "published": "2026-12-07",
+      "primary_category": "cs.AI",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 0.48,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2612.11646 mechanism is unverified under CEP local-first constraints (Tension A, Tension C).\n- Citation & Domain: [VERIFIED] Jinyuan Zhang (2026), 2612.11646 [cs.AI], Track: AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] Group-relative RLVR methods such as GRPO and Dr.GRPO broadcast a single scalar sequence advantage uniformly across every token of a failed rollout. In grounded generation (tool-log reporting, API function calling, retrieval-grounded summarization), most failures are mixed: one unsupported value or distractor-row copy invalidates an otherwise accurate response, so uniform negative updates penalize supported facts and.\n- Impact on Active Theses: [INFERRED] Supports [T-04, T-03] (surprise=0.48). Surprise-gated intake and external/neural consolidation enable continuous cognition over stateless inference.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Wire surprise filter + offline consolidation delta check into cep_tracker.py.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "Jinyuan Zhang"
+      ],
+      "matched_theses": [
+        "T-04",
+        "T-03"
+      ],
+      "matched_tensions": [
+        "Tension A",
+        "Tension C"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-04": {
+            "evidence_append": "[2612.11646] Supports T-04 (AI Architecture, surprise=0.48): Outcome-Gated Reread Credit: Zero-Hyperparameter Token-Level Credit Assignment for Grounded RLVR"
+          },
+          "T-03": {
+            "evidence_append": "[2612.11646] Supports T-03 (AI Architecture, surprise=0.48): Outcome-Gated Reread Credit: Zero-Hyperparameter Token-Level Credit Assignment for Grounded RLVR"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2612.11646: Wire surprise filter + offline consolidation delta check into cep_tracker.py."
+        ]
+      }
+    },
+    {
+      "item_id": "2612.11675",
+      "source_type": "arxiv",
+      "title": "HIVE: Graph-Valued Probabilistic Latent Memory for Cooperative Multi-Agent Language Models",
+      "published": "2026-12-07",
+      "primary_category": "cs.LG",
+      "primary_track": "Systems",
+      "operator": "INTERSECT",
+      "mode": "DIVERGENT",
+      "surprise_score": 0.54,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption & evaluation gap: 2612.11675 mechanism is unverified under CEP local-first constraints (Tension C).\n- Citation & Domain: [VERIFIED] Omer Haq (2026), 2612.11675 [cs.LG], Track: Systems.\n- Core Claim & Mechanism: [VERIFIED] Beyond scaling individual model capacity, we investigate scaling intelligence through learned organization, coordination, and collective adaptation. Multi-agent language model systems typically communicate by decoding internal representations into language and re-encoding the resulting messages. We hypothesize that a learned latent communication medium can improve this information-computation trade-off by integrating distributed evidence in a persistent representation and.\n- Impact on Active Theses: [INFERRED] Supports [T-04] (surprise=0.54). Surprise-gated intake and external/neural consolidation enable continuous cognition over stateless inference.\n- Engineering Payoff: [INFERRED] Operator INTERSECT: Wire surprise filter + offline consolidation delta check into cep_tracker.py.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Scaling assumptions, memory overhead, and adversarial failure bounds remain untested on local CEP workloads.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:04Z",
+      "authors": [
+        "Omer Haq"
+      ],
+      "matched_theses": [
+        "T-04"
+      ],
+      "matched_tensions": [
+        "Tension C"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-04": {
+            "evidence_append": "[2612.11675] Supports T-04 (Systems, surprise=0.54): HIVE: Graph-Valued Probabilistic Latent Memory for Cooperative Multi-Agent Language Models"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2612.11675: Wire surprise filter + offline consolidation delta check into cep_tracker.py."
+        ]
+      }
+    },
+    {
+      "item_id": "2612.11705",
+      "source_type": "arxiv",
+      "title": "ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model",
+      "published": "2026-12-07",
+      "primary_category": "cs.RO",
+      "primary_track": "Systems",
+      "operator": "INTERSECT",
+      "mode": "CONVERGENT",
+      "surprise_score": 0.18,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption gap: 2612.11705 lacks empirical parity verification against Tension D.\n- Citation & Domain: [VERIFIED] Lifang Liang (2026), 2612.11705 (cs.RO), Systems.\n- Core Claim & Mechanism: [VERIFIED] Learning from human demonstrations is a promising approach to acquiring dexterous robotic skills.\n- Impact on Active Theses: [INFERRED] Refines [T-01]: Traversable continuous/attractor representation bypasses rigid discrete decoding bottlenecks.\n- Engineering Payoff: [INFERRED] Evaluate against bounded traversal token/latency Pareto curve.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Reproducibility under local stdlib budget remains untested.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:08Z",
+      "authors": [
+        "Lifang Liang",
+        "Leiyao Cui",
+        "Lecheng Ruan",
+        "Zihang Zhao"
+      ],
+      "matched_theses": [
+        "T-01"
+      ],
+      "matched_tensions": [
+        "Tension D"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-01": {
+            "evidence_append": "[2612.11705] Refines T-01 (Systems, surprise=0.18): ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model"
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2612.11705: Evaluate against bounded traversal token/latency Pareto curve."
+        ]
+      }
+    },
+    {
+      "item_id": "2612.11709",
+      "source_type": "arxiv",
+      "title": "WorldGround3D: Any-Prompt Monocular 3D Grounding in the Wild",
+      "published": "2026-12-07",
+      "primary_category": "cs.CV",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "CONVERGENT",
+      "surprise_score": 0.14,
+      "gate_decision": "DROP",
+      "rendered_output": "DROP: Incremental signal below surprise threshold; zero actionable delta to T-01..T-04.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:08Z",
+      "authors": [
+        "Shihao Wang",
+        "Zhiyuan Qi",
+        "Xinyu Wei",
+        "Yanjun Guo",
+        "Pengfei Wang",
+        "Xuyang Liu",
+        "Zhiding Yu",
+        "Lei Zhang"
+      ],
+      "matched_theses": [
+        "T-02"
+      ],
+      "matched_tensions": [
+        "Tension B"
+      ],
+      "patch": {}
+    },
+    {
+      "item_id": "2612.11710",
+      "source_type": "arxiv",
+      "title": "How Should We Scale Visual Generation at Test Time? Depth, Breadth, and Hybrid Strategies",
+      "published": "2026-12-07",
+      "primary_category": "cs.CV",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "CONVERGENT",
+      "surprise_score": 0.24,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption gap: 2612.11710 lacks empirical parity verification against Tension B, Tension D.\n- Citation & Domain: [VERIFIED] Shantanu Jaiswal (2026), 2612.11710 (cs.CV), AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] Test-time scaling is increasingly used to improve visual generation, yet it remains unclear how best to select and combine scaling strategies given.\n- Impact on Active Theses: [INFERRED] Refines [T-01, T-02]: Traversable continuous/attractor representation bypasses rigid discrete decoding bottlenecks.\n- Engineering Payoff: [INFERRED] Evaluate against bounded traversal token/latency Pareto curve.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Reproducibility under local stdlib budget remains untested.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:08Z",
+      "authors": [
+        "Shantanu Jaiswal",
+        "Mihir Prabhudesai",
+        "Nikash Bhardwaj",
+        "Zheyang Qin",
+        "Amir Zadeh",
+        "Chuan Li",
+        "Katerina Fragkiadaki",
+        "Deepak Pathak"
+      ],
+      "matched_theses": [
+        "T-01",
+        "T-02"
+      ],
+      "matched_tensions": [
+        "Tension B",
+        "Tension D"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-01": {
+            "evidence_append": "[2612.11710] Refines T-01 (AI Architecture, surprise=0.24): How Should We Scale Visual Generation at Test Time? Depth, Breadth, and."
+          },
+          "T-02": {
+            "evidence_append": "[2612.11710] Refines T-02 (AI Architecture, surprise=0.24): How Should We Scale Visual Generation at Test Time? Depth, Breadth, and."
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2612.11710: Evaluate against bounded traversal token/latency Pareto curve."
+        ]
+      }
+    },
+    {
+      "item_id": "2612.11711",
+      "source_type": "arxiv",
+      "title": "Action Decision Models for Computer Use",
+      "published": "2026-12-07",
+      "primary_category": "cs.AI",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "CONVERGENT",
+      "surprise_score": 0.14,
+      "gate_decision": "DROP",
+      "rendered_output": "DROP: Incremental signal below surprise threshold; zero actionable delta to T-01..T-04.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:08Z",
+      "authors": [
+        "Zixian Ma",
+        "Piotr Teterwak",
+        "David An",
+        "Jiayuan Yan",
+        "Qijia He",
+        "Xunmei Liu",
+        "Arijit Ray",
+        "Shaoxuan Li",
+        "Linxin Song",
+        "Bryan A. Plummer",
+        "Kate Saenko",
+        "Zihan Wang",
+        "Jason Ren",
+        "Ranjay Krishna"
+      ],
+      "matched_theses": [
+        "T-01"
+      ],
+      "matched_tensions": [
+        "Tension D"
+      ],
+      "patch": {}
+    },
+    {
+      "item_id": "2612.11716",
+      "source_type": "arxiv",
+      "title": "EVATalk: Accurate and Diverse Speech-driven 3D Facial Animation Synthesis with Empirical Variational Autoencoders",
+      "published": "2026-12-07",
+      "primary_category": "cs.CV",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "CONVERGENT",
+      "surprise_score": 0.18,
+      "gate_decision": "ACCEPT",
+      "rendered_output": "[INFERRED] Unstated assumption gap: 2612.11716 lacks empirical parity verification against Tension C.\n- Citation & Domain: [VERIFIED] Ananta R. Bhattarai (2026), 2612.11716 (cs.CV), AI Architecture.\n- Core Claim & Mechanism: [VERIFIED] Speech-driven 3D facial animation is a one-to-many problem.\n- Impact on Active Theses: [INFERRED] Supports [T-04]: Surprise-gated intake and external/neural consolidation enable continuous cognition over stateless inference.\n- Engineering Payoff: [INFERRED] Wire surprise filter + offline consolidation delta check into cep_tracker.py.\n- Unresolved Gap / Counterexample: [SPECULATIVE] Reproducibility under local stdlib budget remains untested.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:08Z",
+      "authors": [
+        "Ananta R. Bhattarai",
+        "Helge Rhodin",
+        "Vladislav Golyanik",
+        "Kaede Shiohara"
+      ],
+      "matched_theses": [
+        "T-04"
+      ],
+      "matched_tensions": [
+        "Tension C"
+      ],
+      "patch": {
+        "hypotheses_patch": {
+          "T-04": {
+            "evidence_append": "[2612.11716] Supports T-04 (AI Architecture, surprise=0.18): EVATalk: Accurate and Diverse Speech-driven 3D Facial Animation Synthesis with Empirical Variational."
+          }
+        },
+        "contradictions_patch": {},
+        "delta_next": [
+          "2612.11716: Wire surprise filter + offline consolidation delta check into cep_tracker.py."
+        ]
+      }
+    },
+    {
+      "item_id": "2612.11717",
+      "source_type": "arxiv",
+      "title": "PointSplatV2: Query-Based Feed-Forward 4D Gaussian Reconstruction",
+      "published": "2026-12-07",
+      "primary_category": "cs.CV",
+      "primary_track": "AI Architecture",
+      "operator": "INTERSECT",
+      "mode": "CONVERGENT",
+      "surprise_score": 0.14,
+      "gate_decision": "DROP",
+      "rendered_output": "DROP: Incremental signal below surprise threshold; zero actionable delta to T-01..T-04.",
+      "validation_passed": 1,
+      "ingested_at_utc": "2026-12-08T19:51:08Z",
+      "authors": [
+        "Yujie Guo",
+        "Lingteng Qiu",
+        "Yihui Yang",
+        "Yudong Jin",
+        "Rui Peng",
+        "Zilong Dong",
+        "Xiaowei Zhou"
+      ],
+      "matched_theses": [
+        "T-02"
+      ],
+      "matched_tensions": [
+        "Tension B"
+      ],
+      "patch": {}
+    }
+  ],
+  "consolidation_patch": {
+    "last_updated": "2026-12-08",
+    "hypotheses_patch": {
+      "T-01": {
+        "status": "Calibrated (bench_v1.1_gemini_20261208T174206Z Audited)",
+        "credence": 0.883
+      },
+      "T-02": {
+        "status": "Empirically Demonstrated (Token Probe v1.1)",
+        "credence": 0.906
+      },
+      "T-04": {
+        "status": "Prototype & Empirical Simulation Verified",
+        "credence": 0.851
+      },
+      "T-03": {
+        "credence": 0.803
+      }
+    },
+    "contradictions_patch": {
+      "Tension D": {
+        "working_resolution": "[bench_v1.1_gemini_20261208T174206Z] Verified thinking_budget=512 cuts CEP v1.1 thought_tokens by 76.6% (5456 vs 11856 total tokens); apply strict CONVERGENT 120-word cap in production."
+      },
+      "Tension C": {
+        "working_resolution": "Local SQLite cep_tracker.db + state_envelope.json consolidated 10 accepted and 3 dropped inputs (sample: 2412.06769, 2412.09871, 2501.00663, 2501.12948, 2506.09985) across 7 recent commits."
+      }
+    },
+    "runs_logged_append": [],
+    "delta_next": [
+      "Run cep_bench.py v1.1 with CONVERGENT MAX_WORDS=120 enforcement and sentence-level [VERIFIED] audit on C01",
+      "Test RLVR vs RLHF persona/hook divergence probe (T-03) once live API key or local Ollama endpoint is attached"
+    ]
+  }
+}

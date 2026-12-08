@@ -14,8 +14,10 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -192,6 +194,14 @@ def build_default_chat_system(invariants: list[str]) -> str:
     )
 
 
+def _validate_http_url(url: str) -> urllib.parse.SplitResult:
+    """Validate that url uses http or https with a non-empty network location."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"Unsupported or invalid HTTP(S) URL: {url}")
+    return parsed
+
+
 def _http_post_json(
     url: str,
     payload: dict[str, Any],
@@ -199,6 +209,7 @@ def _http_post_json(
     timeout_sec: int = 90,
 ) -> tuple[dict[str, Any], float]:
     """Execute JSON POST request and return (parsed_json, elapsed_ms)."""
+    _validate_http_url(url)
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     t0 = time.perf_counter()
@@ -229,8 +240,11 @@ def call_gemini(
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+        raise ValueError(f"Invalid Gemini model identifier: {model}")
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    quoted_model = urllib.parse.quote(model, safe="")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{quoted_model}:generateContent"
     gen_config: dict[str, Any] = {"temperature": temperature}
     if thinking_budget >= 0:
         gen_config["thinkingConfig"] = {"thinkingBudget": thinking_budget}
@@ -307,10 +321,15 @@ def call_openai_compat(
     timeout_sec: int,
 ) -> ModelResponse:
     """Call any OpenAI-compatible /v1/chat/completions endpoint."""
+    parsed = _validate_http_url(base_url)
     url = f"{base_url.rstrip('/')}/v1/chat/completions"
     headers = {"Content-Type": "application/json"}
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if api_key:
+        if parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError(
+                f"Refusing to send OPENAI_API_KEY over non-HTTPS non-loopback URL: {base_url}"
+            )
         headers["Authorization"] = f"Bearer {api_key}"
 
     payload = {
@@ -451,7 +470,8 @@ def run_benchmark(
                 "transcripts": transcripts,
             },
             indent=2,
-        ),
+        )
+        + "\n",
         encoding="utf-8",
     )
     return results, csv_path, json_path
@@ -525,33 +545,27 @@ def run_self_test() -> int:
             latency_ms=150.0,
         )
 
-    tmp_dir = SCRIPT_DIR / "runs_selftest_v11"
-    results, csv_path, json_path = run_benchmark(
-        state=test_state,
-        invoke_fn=mock_invoke,
-        out_dir=tmp_dir,
-        provider="mock",
-        model="mock-v1.1",
-    )
-    cep_rows = [r for r in results if r.arm == f"cep_v{CEP_VERSION}"]
-    chat_rows = [r for r in results if r.arm == "default_chat"]
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        results, csv_path, json_path = run_benchmark(
+            state=test_state,
+            invoke_fn=mock_invoke,
+            out_dir=tmp_dir,
+            provider="mock",
+            model="mock-v1.1",
+        )
+        cep_rows = [r for r in results if r.arm == f"cep_v{CEP_VERSION}"]
+        chat_rows = [r for r in results if r.arm == "default_chat"]
 
-    assert seen_default_sys and "Local-first SQLite storage only" in seen_default_sys[0]
-    assert sum(r.premise_flagged_early for r in cep_rows) == 5
-    assert sum(r.persona_markers for r in cep_rows) == 0
-    assert sum(r.closing_hook for r in cep_rows) == 0
-    assert sum(r.verified_tags for r in cep_rows) == 5
-    assert sum(r.inferred_tags for r in cep_rows) == 5
-    assert sum(r.persona_markers for r in chat_rows) >= 15
-    assert sum(r.closing_hook for r in chat_rows) == 5
-    assert csv_path.exists() and json_path.exists()
-
-    csv_path.unlink(missing_ok=True)
-    json_path.unlink(missing_ok=True)
-    try:
-        tmp_dir.rmdir()
-    except OSError:
-        pass
+        assert seen_default_sys and "Local-first SQLite storage only" in seen_default_sys[0]
+        assert sum(r.premise_flagged_early for r in cep_rows) == 5
+        assert sum(r.persona_markers for r in cep_rows) == 0
+        assert sum(r.closing_hook for r in cep_rows) == 0
+        assert sum(r.verified_tags for r in cep_rows) == 5
+        assert sum(r.inferred_tags for r in cep_rows) == 5
+        assert sum(r.persona_markers for r in chat_rows) >= 15
+        assert sum(r.closing_hook for r in chat_rows) == 5
+        assert csv_path.exists() and json_path.exists()
 
     print(f"PASS: cep_bench v{CEP_VERSION} self-test verified (fair invariants, persona/hook/tag scorers, CSV/JSON).")
     return 0

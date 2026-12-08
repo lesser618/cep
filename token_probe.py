@@ -638,7 +638,8 @@ def main() -> int:
                 "reports": full_reports,
             },
             indent=2,
-        ),
+        )
+        + "\n",
         encoding="utf-8",
     )
 

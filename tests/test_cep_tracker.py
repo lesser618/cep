@@ -230,6 +230,52 @@ class TestCepTracker(unittest.TestCase):
             self.assertGreaterEqual(summary["accepted_items"], 1)
             self.assertGreaterEqual(summary["dropped_items"], 1)
 
+    def test_synthesize_handles_preexisting_empty_db_file(self) -> None:
+        raw = json.loads((ROOT_DIR / "state_envelope.json").read_text(encoding="utf-8"))
+        env = StateEnvelope.from_dict(raw)
+        entries = parse_arxiv_atom(SAMPLE_ARXIV_ATOM)
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "empty.db"
+            db_path.write_bytes(b"")
+            rec = synthesize_ingestion_record(
+                entry=entries[0],
+                state=env,
+                operator="INTERSECT",
+                mode="CONVERGENT",
+                db_path=db_path,
+            )
+            self.assertEqual(rec["gate_decision"], "ACCEPT")
+
+    def test_consolidate_assigns_sequential_run_numbers_without_hardcoded_collision(self) -> None:
+        raw = json.loads((ROOT_DIR / "state_envelope.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            db_path = tmp_dir / "tracker.db"
+            state_copy = tmp_dir / "state_envelope.json"
+            runs_copy = tmp_dir / "runs"
+            runs_copy.mkdir()
+            state_copy.write_text(json.dumps(raw, indent=2), encoding="utf-8")
+
+            # Seed with a future 8th benchmark JSON using existing Run #4 as fixture
+            src_json = ROOT_DIR / "runs" / "bench_v1.1_gemini_20261208T174206Z.json"
+            future_json = runs_copy / "bench_v1.1_gemini_20990101T000000Z.json"
+            future_data = json.loads(src_json.read_text(encoding="utf-8"))
+            future_data["timestamp_utc"] = "20990101T000000Z"
+            future_json.write_text(json.dumps(future_data), encoding="utf-8")
+
+            res = consolidate_tracker(
+                state_path=state_copy,
+                db_path=db_path,
+                apply=True,
+                runs_dir=runs_copy,
+            )
+            updated = json.loads(state_copy.read_text(encoding="utf-8"))
+            logged = updated["delta"]["last_runs_logged"]
+            matched = [line for line in logged if "bench_v1.1_gemini_20990101T000000Z" in line]
+            self.assertEqual(len(matched), 1)
+            self.assertTrue(matched[0].startswith("Run #8 ("), matched[0])
+            self.assertIn("bench_v1.1_gemini_20990101T000000Z", str(res["patch"]))
+
 
 if __name__ == "__main__":
     unittest.main()

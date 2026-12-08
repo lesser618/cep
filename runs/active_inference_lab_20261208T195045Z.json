@@ -1,0 +1,39 @@
+{
+  "timestamp_utc": "20261208T195045Z",
+  "steps": 600,
+  "regime_len": 73,
+  "surprise_threshold": 1.25,
+  "seed": 42,
+  "summaries": [
+    {
+      "policy": "synchronous_poll",
+      "steps": 600,
+      "heavy_compute_calls": 600,
+      "heavy_compute_rate": 1.0,
+      "state_accuracy": 0.9867,
+      "mean_kl_to_bayes": 0.0,
+      "mean_shift_detection_lag": 0.88,
+      "episodic_buffer_size": 0
+    },
+    {
+      "policy": "periodic_blind_sample",
+      "steps": 600,
+      "heavy_compute_calls": 120,
+      "heavy_compute_rate": 0.2,
+      "state_accuracy": 0.8967,
+      "mean_kl_to_bayes": 0.4549,
+      "mean_shift_detection_lag": 7.75,
+      "episodic_buffer_size": 0
+    },
+    {
+      "policy": "surprise_gated_vfe",
+      "steps": 600,
+      "heavy_compute_calls": 112,
+      "heavy_compute_rate": 0.1867,
+      "state_accuracy": 0.955,
+      "mean_kl_to_bayes": 0.1122,
+      "mean_shift_detection_lag": 0.88,
+      "episodic_buffer_size": 60
+    }
+  ]
+}

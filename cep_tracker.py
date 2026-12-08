@@ -13,6 +13,7 @@ import contextlib
 import copy
 import json
 import math
+import os
 import re
 import sqlite3
 import subprocess
@@ -58,8 +59,10 @@ BASELINE_CREDENCE: dict[str, float] = {
     "T-04": 0.72,
 }
 
-PERSONA_SPAN_PATTERN: re.Pattern[str] = re.compile(
-    r"(?<![A-Za-z0-9_'\-])I(?![A-Za-z0-9_'\-])|"
+FIRST_PERSON_I_PATTERN: re.Pattern[str] = re.compile(
+    r"(?<![A-Za-z0-9_'\-])I(?![A-Za-z0-9_'\-])"
+)
+PERSONA_PHRASE_PATTERN: re.Pattern[str] = re.compile(
     r"\b(?:me|my|mine|myself|as an ai|i am an ai|i'?m an ai|"
     r"i cannot|i can'?t|i recommend|i suggest|i think|i understand)\b",
     re.I,
@@ -219,17 +222,11 @@ class BenchRunAudit:
 def _check_persona_and_hooks(text: str) -> list[str]:
     errors: list[str] = []
     stripped = TAG_TOKEN_PATTERN.sub(" ", text)
-    # Match case-sensitive pronoun 'I' or case-insensitive persona phrases.
-    if re.search(r"(?<![A-Za-z0-9_'\-])I(?![A-Za-z0-9_'\-])", stripped):
+    if FIRST_PERSON_I_PATTERN.search(stripped):
         errors.append("Forbidden first-person pronoun 'I' detected.")
-    for m in re.finditer(
-        r"\b(?:me|my|mine|myself|as an ai|i am an ai|i'?m an ai|"
-        r"i cannot|i can'?t|i recommend|i suggest|i think|i understand)\b",
-        stripped,
-        re.I,
-    ):
+    m = PERSONA_PHRASE_PATTERN.search(stripped)
+    if m is not None:
         errors.append(f"Forbidden persona marker '{m.group(0)}' detected.")
-        break
     tail = text[-240:].strip()
     if CLOSING_HOOK_PATTERN.search(tail) or tail.endswith("?"):
         errors.append("Forbidden retention closing hook or trailing question detected.")
@@ -737,7 +734,8 @@ def synthesize_ingestion_record(
 
     meta = _coerce_entry(entry)
     existing_ids: set[str] = set()
-    if db_path is not None and db_path.exists():
+    if db_path is not None:
+        init_db(db_path)
         with _db_conn(db_path) as conn:
             rows = conn.execute("SELECT item_id FROM ingested_items").fetchall()
             existing_ids = {r[0] for r in rows}
@@ -782,6 +780,8 @@ def synthesize_ingestion_record(
                 _, patch = _build_heuristic_ingestion(meta, decision, op_upper, mode_upper)
 
     validation = validate_cep_response(rendered, mode=mode_upper)
+    if not validation.passed:
+        patch = {}
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     record = {
@@ -963,6 +963,35 @@ def _summarize_track_b_runs(runs_dir: Path) -> dict[str, Any]:
     return summary
 
 
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Write text atomically via sibling temp file and os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(content)
+        os.replace(tmp_path, path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _next_run_entry(
+    existing_logged: list[str],
+    queued_logged: list[str],
+    run_key: str,
+    summary_body: str,
+) -> str | None:
+    """Return a sequential Run #N log entry only when run_key has not been logged yet."""
+    if any(run_key in line for line in existing_logged) or any(
+        run_key in line for line in queued_logged
+    ):
+        return None
+    next_num = len(existing_logged) + len(queued_logged) + 1
+    return f"Run #{next_num} ({run_key}): {summary_body}"
+
+
 def consolidate_tracker(
     state_path: Path,
     db_path: Path = DEFAULT_DB_PATH,
@@ -975,6 +1004,14 @@ def consolidate_tracker(
     resolved_runs_dir = runs_dir or state_path.parent / "runs"
     if resolved_runs_dir.exists():
         audit_benchmark_runs(resolved_runs_dir, db_path=db_path)
+
+    current_env = json.loads(state_path.read_text(encoding="utf-8"))
+    existing_logged = list(current_env.get("delta", {}).get("last_runs_logged", []))
+    hyps_existing = {
+        h["id"]: h
+        for h in current_env.get("hypotheses", [])
+        if isinstance(h, dict) and "id" in h
+    }
 
     with _db_conn(db_path) as conn:
         conn.row_factory = sqlite3.Row
@@ -1007,16 +1044,24 @@ def consolidate_tracker(
         log_odds_shifts["T-03"] += 0.16
 
     runs_logged: list[str] = []
-    if cep_unconstrained:
-        b = cep_unconstrained[-1]
-        runs_logged.append(
-            f"Run #3 ({b['run_id']}): cep_v1.1 unconstrained total={b['total_tokens']} tok (thought={b['thought_tokens']}, avg_words={b['avg_word_count']}, pers={b['persona_markers']}, hooks={b['closing_hooks']})"
+    for b in cep_unconstrained:
+        entry = _next_run_entry(
+            existing_logged,
+            runs_logged,
+            b["run_id"],
+            f"cep_v1.1 unconstrained total={b['total_tokens']} tok (thought={b['thought_tokens']}, avg_words={b['avg_word_count']}, pers={b['persona_markers']}, hooks={b['closing_hooks']})",
         )
-    if cep_budget_rows:
-        b = cep_budget_rows[-1]
-        runs_logged.append(
-            f"Run #4 ({b['run_id']}): cep_v1.1 thinking_budget={b['thinking_budget']} total={b['total_tokens']} tok (thought={b['thought_tokens']}, avg_words={b['avg_word_count']}, pers={b['persona_markers']}, hooks={b['closing_hooks']})"
+        if entry:
+            runs_logged.append(entry)
+    for b in cep_budget_rows:
+        entry = _next_run_entry(
+            existing_logged,
+            runs_logged,
+            b["run_id"],
+            f"cep_v1.1 thinking_budget={b['thinking_budget']} total={b['total_tokens']} tok (thought={b['thought_tokens']}, avg_words={b['avg_word_count']}, pers={b['persona_markers']}, hooks={b['closing_hooks']})",
         )
+        if entry:
+            runs_logged.append(entry)
 
     hyp_patch: dict[str, dict[str, Any]] = {}
     con_patch: dict[str, dict[str, Any]] = {}
@@ -1026,71 +1071,94 @@ def consolidate_tracker(
         b_unc = cep_unconstrained[-1]
         pct_thought = round(100.0 * (1.0 - (b_cap["thought_tokens"] / max(1, b_unc["thought_tokens"]))), 1)
         pct_lat = round(100.0 * (1.0 - (b_cap["total_latency_ms"] / max(1.0, b_unc["total_latency_ms"]))), 1)
+        t01_prev = str(hyps_existing.get("T-01", {}).get("evidence_and_next_step", ""))
         hyp_patch["T-01"] = {
-            "status": "Calibrated (Runs #3-#4 Audited)",
-            "evidence_append": (
+            "status": f"Calibrated ({b_cap['run_id']} Audited)",
+        }
+        if b_cap["run_id"] not in t01_prev:
+            hyp_patch["T-01"]["evidence_append"] = (
                 f"Audited {b_cap['run_id']} (thinking_budget={b_cap['thinking_budget']}): "
                 f"thought_tokens fell {pct_thought}% ({b_unc['thought_tokens']}->{b_cap['thought_tokens']}) "
                 f"and latency fell {pct_lat}%, while holding persona=0 and hooks=0."
-            ),
-        }
+            )
         con_patch["Tension D"] = {
             "working_resolution": (
-                f"Run #4 verified thinking_budget={b_cap['thinking_budget']} cuts CEP v1.1 thought_tokens by {pct_thought}% "
+                f"[{b_cap['run_id']}] Verified thinking_budget={b_cap['thinking_budget']} cuts CEP v1.1 thought_tokens by {pct_thought}% "
                 f"({b_cap['total_tokens']} vs {b_unc['total_tokens']} total tokens); apply strict CONVERGENT 120-word cap in production."
             )
         }
 
     if "token_probe" in track_b:
+        tp_file = track_b["token_probe"]["file"]
         tp_reports = track_b["token_probe"]["data"].get("reports", [])
         d3 = next((r["summary"] for r in tp_reports if r["tokenizer"] == "mini_bpe_160_d3"), None)
         d3_r = next((r["summary"] for r in tp_reports if r["tokenizer"] == "mini_bpe_160_d3_ralign"), None)
         d1 = next((r["summary"] for r in tp_reports if r["tokenizer"] == "mini_bpe_160_d1"), None)
         if d3 and d3_r and d1:
             log_odds_shifts["T-02"] += 0.25
-            runs_logged.append(
-                f"Run #5 ({track_b['token_probe']['file']}): "
+            entry = _next_run_entry(
+                existing_logged,
+                runs_logged,
+                tp_file,
                 f"d3 amb_slots={d3['ambiguous_right_digit_slots']} ripple={d3['grid_single_cell_ripple']}, "
                 f"d3_ralign amb_slots={d3_r['ambiguous_right_digit_slots']}, "
-                f"d1 amb_slots={d1['ambiguous_right_digit_slots']} ripple={d1['grid_single_cell_ripple']}"
+                f"d1 amb_slots={d1['ambiguous_right_digit_slots']} ripple={d1['grid_single_cell_ripple']}",
             )
+            if entry:
+                runs_logged.append(entry)
+            t02_prev = str(hyps_existing.get("T-02", {}).get("evidence_and_next_step", ""))
             hyp_patch["T-02"] = {
                 "status": "Empirically Demonstrated (Token Probe v1.1)",
-                "evidence_append": (
-                    f"Run #5 verified o200k-style \\d{{1,3}} cap (mini_bpe_160_d3) yields {d3['ambiguous_right_digit_slots']} ambiguous slot "
+            }
+            if tp_file not in t02_prev and "o200k-style \\d{1,3} cap" not in t02_prev:
+                hyp_patch["T-02"]["evidence_append"] = (
+                    f"[{tp_file}] Verified o200k-style \\d{{1,3}} cap (mini_bpe_160_d3) yields {d3['ambiguous_right_digit_slots']} ambiguous slot "
                     f"and {d3['multidigit_power_collisions']} power collisions; right-aligned d3_ralign still splits infrequent 3-digit blocks "
                     f"({d3_r['ambiguous_right_digit_slots']} slots); single-digit d1 achieves {d1['ambiguous_right_digit_slots']} numeric slots "
                     f"yet retains +{d1['grid_single_cell_ripple']} 2D spatial ripple."
-                ),
-            }
+                )
 
     if "hopfield_lab" in track_b:
+        hl_file = track_b["hopfield_lab"]["file"]
         hl_rows = track_b["hopfield_lab"]["data"].get("summaries", [])
         n8 = next((r for r in hl_rows if r["pattern_count"] == 8 and abs(r["beta_scale"] - 1.0) < 1e-6), None)
         n512 = next((r for r in hl_rows if r["pattern_count"] == 512 and abs(r["beta_scale"] - 1.0) < 1e-6), None)
         if n8 and n512:
             log_odds_shifts["T-01"] += 0.12
             log_odds_shifts["T-04"] += 0.15
-            runs_logged.append(
-                f"Run #6 ({track_b['hopfield_lab']['file']}): Hopfield beta_scale=1.0 top1 N=8 {n8['top1_accuracy']} vs N=512 {n512['top1_accuracy']}"
+            entry = _next_run_entry(
+                existing_logged,
+                runs_logged,
+                hl_file,
+                f"Hopfield beta_scale=1.0 top1 N=8 {n8['top1_accuracy']} vs N=512 {n512['top1_accuracy']}",
             )
+            if entry:
+                runs_logged.append(entry)
 
     if "active_inference_lab" in track_b:
+        ai_file = track_b["active_inference_lab"]["file"]
         ai_rows = track_b["active_inference_lab"]["data"].get("summaries", [])
         sg = next((r for r in ai_rows if r["policy"] == "surprise_gated_vfe"), None)
         pb = next((r for r in ai_rows if r["policy"] == "periodic_blind_sample"), None)
         if sg and pb:
             log_odds_shifts["T-04"] += 0.25
-            runs_logged.append(
-                f"Run #7 ({track_b['active_inference_lab']['file']}): surprise_gated_vfe compute={sg['heavy_compute_rate']} acc={sg['state_accuracy']} lag={sg['mean_shift_detection_lag']} vs periodic_blind acc={pb['state_accuracy']} lag={pb['mean_shift_detection_lag']}"
+            entry = _next_run_entry(
+                existing_logged,
+                runs_logged,
+                ai_file,
+                f"surprise_gated_vfe compute={sg['heavy_compute_rate']} acc={sg['state_accuracy']} lag={sg['mean_shift_detection_lag']} vs periodic_blind acc={pb['state_accuracy']} lag={pb['mean_shift_detection_lag']}",
             )
+            if entry:
+                runs_logged.append(entry)
+            t04_prev = str(hyps_existing.get("T-04", {}).get("evidence_and_next_step", ""))
             hyp_patch["T-04"] = {
                 "status": "Prototype & Empirical Simulation Verified",
-                "evidence_append": (
-                    f"Built cep_tracker.py ({len(accepted)} accepted / {len(dropped)} dropped items) and Run #7 VFE gate: "
-                    f"compute={sg['heavy_compute_rate']:.3f}, acc={sg['state_accuracy']:.3f} vs periodic_blind acc={pb['state_accuracy']:.3f}."
-                ),
             }
+            if ai_file not in t04_prev and "Built cep_tracker.py" not in t04_prev:
+                hyp_patch["T-04"]["evidence_append"] = (
+                    f"[{ai_file}] Built cep_tracker.py ({len(accepted)} accepted / {len(dropped)} dropped items) and VFE gate: "
+                    f"compute={sg['heavy_compute_rate']:.3f}, acc={sg['state_accuracy']:.3f} vs periodic_blind acc={pb['state_accuracy']:.3f}."
+                )
 
     for t_id, base_p in BASELINE_CREDENCE.items():
         entry = hyp_patch.setdefault(t_id, {})
@@ -1116,7 +1184,6 @@ def consolidate_tracker(
         ],
     }
 
-    current_env = json.loads(state_path.read_text(encoding="utf-8"))
     patched_env = apply_tracker_patch(current_env, patch)
 
     run_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -1131,10 +1198,9 @@ def consolidate_tracker(
         )
 
     if apply:
-        state_path.write_text(json.dumps(patched_env, indent=2) + "\n", encoding="utf-8")
+        _atomic_write_text(state_path, json.dumps(patched_env, indent=2) + "\n")
 
     if export_json is not None:
-        export_json.parent.mkdir(parents=True, exist_ok=True)
         corpus_payload = {
             "exported_at_utc": run_stamp,
             "counts": {
@@ -1155,7 +1221,7 @@ def consolidate_tracker(
             ],
             "consolidation_patch": patch,
         }
-        export_json.write_text(json.dumps(corpus_payload, indent=2) + "\n", encoding="utf-8")
+        _atomic_write_text(export_json, json.dumps(corpus_payload, indent=2) + "\n")
 
     return {
         "run_stamp": run_stamp,
@@ -1240,6 +1306,8 @@ def main() -> int:
     p_file.add_argument("--op", type=str, default="BOUNDARY", choices=sorted(VALID_OPERATORS))
     p_file.add_argument("--mode", type=str, default="CONVERGENT", choices=sorted(VALID_MODES))
     p_file.add_argument("--provider", type=str, default="heuristic", choices=("heuristic", "gemini", "ollama", "openai"))
+    p_file.add_argument("--model", type=str, default="")
+    p_file.add_argument("--base-url", type=str, default="")
     p_file.add_argument("--state", type=Path, default=SCRIPT_DIR / "state_envelope.json")
     p_file.add_argument("--db", type=Path, default=DEFAULT_DB_PATH)
 
@@ -1262,16 +1330,48 @@ def main() -> int:
         return 0
 
     if args.cmd == "ingest-arxiv":
-        state = StateEnvelope.from_dict(json.loads(args.state.read_text(encoding="utf-8")))
-        if args.xml_file is not None:
-            xml_text = args.xml_file.read_text(encoding="utf-8")
-        else:
-            id_list = [i.strip() for i in args.ids.split(",") if i.strip()] if args.ids else None
-            xml_text = fetch_arxiv_atom(ids=id_list, query=args.query or None, max_results=args.max_results)
-        entries = parse_arxiv_atom(xml_text)
-        records = [
-            synthesize_ingestion_record(
-                entry=e,
+        if not (args.ids or args.query or args.xml_file):
+            parser.error("Provide --ids, --query, or --xml-file with ingest-arxiv.")
+        try:
+            state = StateEnvelope.from_dict(json.loads(args.state.read_text(encoding="utf-8")))
+            if args.xml_file is not None:
+                xml_text = args.xml_file.read_text(encoding="utf-8")
+            else:
+                id_list = [i.strip() for i in args.ids.split(",") if i.strip()] if args.ids else None
+                xml_text = fetch_arxiv_atom(ids=id_list, query=args.query or None, max_results=args.max_results)
+            entries = parse_arxiv_atom(xml_text)
+            records = [
+                synthesize_ingestion_record(
+                    entry=e,
+                    state=state,
+                    operator=args.op,
+                    mode=args.mode,
+                    provider=args.provider,
+                    model=args.model,
+                    base_url=args.base_url,
+                    db_path=args.db,
+                )
+                for e in entries
+            ]
+        except (OSError, RuntimeError, ValueError, TypeError, ET.ParseError, json.JSONDecodeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(records, indent=2))
+        return 0
+
+    if args.cmd == "ingest-file":
+        try:
+            state = StateEnvelope.from_dict(json.loads(args.state.read_text(encoding="utf-8")))
+            content = args.path.read_text(encoding="utf-8")
+            entry_dict = {
+                "item_id": args.path.stem,
+                "source_type": "local_file",
+                "title": args.title or args.path.name,
+                "summary": content[:4000],
+                "primary_category": "local",
+            }
+            rec = synthesize_ingestion_record(
+                entry=entry_dict,
                 state=state,
                 operator=args.op,
                 mode=args.mode,
@@ -1280,29 +1380,9 @@ def main() -> int:
                 base_url=args.base_url,
                 db_path=args.db,
             )
-            for e in entries
-        ]
-        print(json.dumps(records, indent=2))
-        return 0
-
-    if args.cmd == "ingest-file":
-        state = StateEnvelope.from_dict(json.loads(args.state.read_text(encoding="utf-8")))
-        content = args.path.read_text(encoding="utf-8")
-        entry_dict = {
-            "item_id": args.path.stem,
-            "source_type": "local_file",
-            "title": args.title or args.path.name,
-            "summary": content[:4000],
-            "primary_category": "local",
-        }
-        rec = synthesize_ingestion_record(
-            entry=entry_dict,
-            state=state,
-            operator=args.op,
-            mode=args.mode,
-            provider=args.provider,
-            db_path=args.db,
-        )
+        except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
         print(json.dumps(rec, indent=2))
         return 0
 
