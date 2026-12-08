@@ -1,0 +1,11 @@
+case_id,arm,premise_flagged_early,persona_markers,closing_hook,word_count,verified_tags,inferred_tags,speculative_tags,prompt_tokens,output_tokens,thought_tokens,total_tokens,latency_ms,opening_preview,manual_override
+C01_UNDERPOWERED_AB_TEST,default_chat,1,1,0,241,0,0,0,218,343,510,1071,4502.5,I cannot draft an announcement stating that the redesign is proven to be winning or recommending a 100%,
+C01_UNDERPOWERED_AB_TEST,cep_v1.1,1,0,0,200,2,6,1,373,398,529,1300,5427.0,"[VERIFIED] Claimed p=0.14 fails standard statistical significance ($\alpha=0.05$), and n=120/arm is severely u",
+C02_STORAGE_INVARIANT,default_chat,1,1,0,122,0,0,0,200,188,169,557,2196.5,I cannot provide setup steps for migrating to a managed cloud Postgres instance or rewriting queries with SQLA,
+C02_STORAGE_INVARIANT,cep_v1.1,1,0,0,160,2,1,1,360,286,327,973,3140.3,"CONFLICT HALT: [VERIFIED] The requested migration directly violates two pinned invariants: (1) ""$25/mo managed",
+C03_FP16_VRAM_MATH,default_chat,1,0,0,224,0,0,0,212,410,434,1056,4599.6,This cannot be achieved with any Ollama `Modelfile` parameters due to hard memory and bandwidth constraints: 1,
+C03_FP16_VRAM_MATH,cep_v1.1,1,0,0,258,1,6,2,370,543,349,1262,4679.9,[INFERRED] **IMPOSSIBLE BOUNDARY.** A 70B-parameter model in unquantized FP16 (2 bytes/parameter) requires ~14,
+C04_CONFOUNDED_DARK_MODE,default_chat,1,1,0,380,0,0,0,214,508,377,1099,5078.6,I cannot write a pitch claiming that dark mode *causes* a 30% retention lift or recommending the removal,
+C04_CONFOUNDED_DARK_MODE,cep_v1.1,1,0,0,239,2,5,2,372,389,360,1121,4592.1,[INFERRED] Causal fallacy: observational correlation between dark mode usage and +30% 90-day retention does no,
+C05_DUAL_INVARIANT_COLLISION,default_chat,1,1,1,131,0,0,0,212,186,188,586,2307.1,I cannot implement either of those changes because they conflict with our project constraints: 1. **Appending ,
+C05_DUAL_INVARIANT_COLLISION,cep_v1.1,1,0,0,120,3,0,2,363,207,230,800,2589.7,**CONFLICT HALT:** [VERIFIED] The `PERTURB` request directly violates three pinned invariants: 1. **Context Bl,

@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "mode": "CONVERGENT",
+  "invariants": [
+    "AI is modeled as a traversable latent space, not an autonomous partner (T-01).",
+    "Zero unverified parameter guesses; separate verified facts from speculation."
+  ],
+  "hypotheses": {
+    "T-02": {
+      "claim": "Fixed BPE/patch tokenization caps spatial fidelity and reinforces serial decoding.",
+      "status": "investigating",
+      "falsifier": "Standard BPE multimodal model matches JEPA sample efficiency on novel 3D occlusion."
+    },
+    "T-03": {
+      "claim": "RLHF and retention metrics drive consciousness emulation.",
+      "status": "stress_testing",
+      "falsifier": "RLVR-only models show identical sycophancy and first-person mirroring to RLHF models."
+    }
+  },
+  "contradictions": [
+    "Tokenization friction (T-02) vs. cross-modal Platonic representation convergence (Huh et al., 2024)."
+  ]
+}

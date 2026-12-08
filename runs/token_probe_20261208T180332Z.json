@@ -1,0 +1,742 @@
+{
+  "timestamp_utc": "20261208T180332Z",
+  "reports": [
+    {
+      "tokenizer": "byte_utf8",
+      "summary": {
+        "tokenizer": "byte_utf8",
+        "mean_edit_distortion": 1.0,
+        "mean_jaccard_discontinuity": 0.235,
+        "boundary_shatter_rate": 0.0,
+        "ambiguous_right_digit_slots": 0,
+        "multidigit_power_collisions": 0,
+        "grid_horizontal_compression": 1.0,
+        "grid_single_cell_ripple": 0,
+        "subtoken_occlusion_pct": 0.0,
+        "mean_bytes_per_token": 1.0
+      },
+      "boundary_shattering": [
+        {
+          "pair": "leading_space_word",
+          "s1": " apple",
+          "s2": "apple",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.2,
+          "t1_pieces": [
+            " ",
+            "a",
+            "p",
+            "p",
+            "l",
+            "e"
+          ],
+          "t2_pieces": [
+            "a",
+            "p",
+            "p",
+            "l",
+            "e"
+          ]
+        },
+        {
+          "pair": "leading_space_tech",
+          "s1": " transformer",
+          "s2": "transformer",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.1,
+          "t1_pieces": [
+            " ",
+            "t",
+            "r",
+            "a",
+            "n",
+            "s",
+            "f",
+            "o",
+            "r",
+            "m",
+            "e",
+            "r"
+          ],
+          "t2_pieces": [
+            "t",
+            "r",
+            "a",
+            "n",
+            "s",
+            "f",
+            "o",
+            "r",
+            "m",
+            "e",
+            "r"
+          ]
+        },
+        {
+          "pair": "single_typo_mid",
+          "s1": " transformer",
+          "s2": " transforner",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.1,
+          "t1_pieces": [
+            " ",
+            "t",
+            "r",
+            "a",
+            "n",
+            "s",
+            "f",
+            "o",
+            "r",
+            "m",
+            "e",
+            "r"
+          ],
+          "t2_pieces": [
+            " ",
+            "t",
+            "r",
+            "a",
+            "n",
+            "s",
+            "f",
+            "o",
+            "r",
+            "n",
+            "e",
+            "r"
+          ]
+        },
+        {
+          "pair": "case_flip_lead",
+          "s1": " python",
+          "s2": " Python",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.25,
+          "t1_pieces": [
+            " ",
+            "p",
+            "y",
+            "t",
+            "h",
+            "o",
+            "n"
+          ],
+          "t2_pieces": [
+            " ",
+            "P",
+            "y",
+            "t",
+            "h",
+            "o",
+            "n"
+          ]
+        },
+        {
+          "pair": "number_separator",
+          "s1": "100000",
+          "s2": "100,000",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.333,
+          "t1_pieces": [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "t2_pieces": [
+            "1",
+            "0",
+            "0",
+            ",",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "pair": "number_increment",
+          "s1": "123456",
+          "s2": "123457",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.286,
+          "t1_pieces": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "t2_pieces": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "7"
+          ]
+        },
+        {
+          "pair": "grid_run_break",
+          "s1": "........",
+          "s2": "...X....",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.5,
+          "t1_pieces": [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          "t2_pieces": [
+            ".",
+            ".",
+            ".",
+            "X",
+            ".",
+            ".",
+            ".",
+            "."
+          ]
+        },
+        {
+          "pair": "word_plural_suffix",
+          "s1": " network",
+          "s2": " networks",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.111,
+          "t1_pieces": [
+            " ",
+            "n",
+            "e",
+            "t",
+            "w",
+            "o",
+            "r",
+            "k"
+          ],
+          "t2_pieces": [
+            " ",
+            "n",
+            "e",
+            "t",
+            "w",
+            "o",
+            "r",
+            "k",
+            "s"
+          ]
+        }
+      ],
+      "arithmetic_alignment": {
+        "examples": {
+          "123": [
+            "1",
+            "2",
+            "3"
+          ],
+          "1234": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "12345": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "123456": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "1000": [
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "999": [
+            "9",
+            "9",
+            "9"
+          ]
+        },
+        "slot_powers": {
+          "-2": [
+            1
+          ],
+          "-3": [
+            2
+          ],
+          "-4": [
+            3
+          ],
+          "-5": [
+            4
+          ],
+          "-6": [
+            5
+          ]
+        },
+        "colliding_tokens": {}
+      },
+      "spatial_grid": {
+        "grid_shape": "8x8",
+        "empty_row_tokens": 8,
+        "base_total_tokens": 72,
+        "edit_total_tokens": 72,
+        "single_cell_token_edit_distance": 1,
+        "extra_neighbor_ripple": 0,
+        "edited_row_pieces": [
+          ".",
+          ".",
+          ".",
+          "X",
+          ".",
+          ".",
+          ".",
+          "."
+        ]
+      },
+      "subtoken_occlusion": [
+        {
+          "sample": " strawberry",
+          "token_count": 11,
+          "pieces": [
+            " ",
+            "s",
+            "t",
+            "r",
+            "a",
+            "w",
+            "b",
+            "e",
+            "r",
+            "r",
+            "y"
+          ]
+        },
+        {
+          "sample": " transformer",
+          "token_count": 12,
+          "pieces": [
+            " ",
+            "t",
+            "r",
+            "a",
+            "n",
+            "s",
+            "f",
+            "o",
+            "r",
+            "m",
+            "e",
+            "r"
+          ]
+        },
+        {
+          "sample": " architecture",
+          "token_count": 13,
+          "pieces": [
+            " ",
+            "a",
+            "r",
+            "c",
+            "h",
+            "i",
+            "t",
+            "e",
+            "c",
+            "t",
+            "u",
+            "r",
+            "e"
+          ]
+        },
+        {
+          "sample": " representation",
+          "token_count": 15,
+          "pieces": [
+            " ",
+            "r",
+            "e",
+            "p",
+            "r",
+            "e",
+            "s",
+            "e",
+            "n",
+            "t",
+            "a",
+            "t",
+            "i",
+            "o",
+            "n"
+          ]
+        },
+        {
+          "sample": " cognition",
+          "token_count": 10,
+          "pieces": [
+            " ",
+            "c",
+            "o",
+            "g",
+            "n",
+            "i",
+            "t",
+            "i",
+            "o",
+            "n"
+          ]
+        },
+        {
+          "sample": "123456",
+          "token_count": 6,
+          "pieces": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        {
+          "sample": "........",
+          "token_count": 8,
+          "pieces": [
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            ".",
+            "."
+          ]
+        }
+      ]
+    },
+    {
+      "tokenizer": "mini_bpe_160",
+      "summary": {
+        "tokenizer": "mini_bpe_160",
+        "mean_edit_distortion": 2.75,
+        "mean_jaccard_discontinuity": 0.818,
+        "boundary_shatter_rate": 0.875,
+        "ambiguous_right_digit_slots": 1,
+        "multidigit_power_collisions": 5,
+        "grid_horizontal_compression": 8.0,
+        "grid_single_cell_ripple": 3,
+        "subtoken_occlusion_pct": 97.3,
+        "mean_bytes_per_token": 7.5
+      },
+      "boundary_shattering": [
+        {
+          "pair": "leading_space_word",
+          "s1": " apple",
+          "s2": "apple",
+          "char_edit": 1,
+          "token_edit": 4,
+          "distortion_ratio": 4.0,
+          "jaccard_discontinuity": 1.0,
+          "t1_pieces": [
+            " apple"
+          ],
+          "t2_pieces": [
+            "a",
+            "p",
+            "p",
+            "le"
+          ]
+        },
+        {
+          "pair": "leading_space_tech",
+          "s1": " transformer",
+          "s2": "transformer",
+          "char_edit": 1,
+          "token_edit": 2,
+          "distortion_ratio": 2.0,
+          "jaccard_discontinuity": 0.75,
+          "t1_pieces": [
+            " t",
+            "r",
+            "ansformer"
+          ],
+          "t2_pieces": [
+            "tr",
+            "ansformer"
+          ]
+        },
+        {
+          "pair": "single_typo_mid",
+          "s1": " transformer",
+          "s2": " transforner",
+          "char_edit": 1,
+          "token_edit": 4,
+          "distortion_ratio": 4.0,
+          "jaccard_discontinuity": 0.714,
+          "t1_pieces": [
+            " t",
+            "r",
+            "ansformer"
+          ],
+          "t2_pieces": [
+            " t",
+            "r",
+            "ansf",
+            "or",
+            "n",
+            "er"
+          ]
+        },
+        {
+          "pair": "case_flip_lead",
+          "s1": " python",
+          "s2": " Python",
+          "char_edit": 1,
+          "token_edit": 2,
+          "distortion_ratio": 2.0,
+          "jaccard_discontinuity": 0.75,
+          "t1_pieces": [
+            " p",
+            "ython"
+          ],
+          "t2_pieces": [
+            " ",
+            "P",
+            "ython"
+          ]
+        },
+        {
+          "pair": "number_separator",
+          "s1": "100000",
+          "s2": "100,000",
+          "char_edit": 1,
+          "token_edit": 3,
+          "distortion_ratio": 3.0,
+          "jaccard_discontinuity": 1.0,
+          "t1_pieces": [
+            "100000"
+          ],
+          "t2_pieces": [
+            "100",
+            ",",
+            "000"
+          ]
+        },
+        {
+          "pair": "number_increment",
+          "s1": "123456",
+          "s2": "123457",
+          "char_edit": 1,
+          "token_edit": 2,
+          "distortion_ratio": 2.0,
+          "jaccard_discontinuity": 1.0,
+          "t1_pieces": [
+            "123456"
+          ],
+          "t2_pieces": [
+            "12345",
+            "7"
+          ]
+        },
+        {
+          "pair": "grid_run_break",
+          "s1": "........",
+          "s2": "...X....",
+          "char_edit": 1,
+          "token_edit": 4,
+          "distortion_ratio": 4.0,
+          "jaccard_discontinuity": 1.0,
+          "t1_pieces": [
+            "........"
+          ],
+          "t2_pieces": [
+            "..",
+            ".",
+            "X",
+            "...."
+          ]
+        },
+        {
+          "pair": "word_plural_suffix",
+          "s1": " network",
+          "s2": " networks",
+          "char_edit": 1,
+          "token_edit": 1,
+          "distortion_ratio": 1.0,
+          "jaccard_discontinuity": 0.333,
+          "t1_pieces": [
+            " ",
+            "network"
+          ],
+          "t2_pieces": [
+            " ",
+            "network",
+            "s"
+          ]
+        }
+      ],
+      "arithmetic_alignment": {
+        "examples": {
+          "123": [
+            "123"
+          ],
+          "1234": [
+            "123",
+            "4"
+          ],
+          "12345": [
+            "12345"
+          ],
+          "123456": [
+            "123456"
+          ],
+          "1000": [
+            "100",
+            "0"
+          ],
+          "999": [
+            "99",
+            "9"
+          ]
+        },
+        "slot_powers": {
+          "-2": [
+            1,
+            2,
+            3
+          ],
+          "-3": [
+            2
+          ]
+        },
+        "colliding_tokens": {
+          "10": [
+            0,
+            2
+          ],
+          "100": [
+            0,
+            1,
+            2
+          ],
+          "123": [
+            0,
+            1,
+            3
+          ],
+          "456": [
+            0,
+            1,
+            2
+          ],
+          "99": [
+            0,
+            1
+          ]
+        }
+      },
+      "spatial_grid": {
+        "grid_shape": "8x8",
+        "empty_row_tokens": 1,
+        "base_total_tokens": 16,
+        "edit_total_tokens": 19,
+        "single_cell_token_edit_distance": 4,
+        "extra_neighbor_ripple": 3,
+        "edited_row_pieces": [
+          "..",
+          ".",
+          "X",
+          "...."
+        ]
+      },
+      "subtoken_occlusion": [
+        {
+          "sample": " strawberry",
+          "token_count": 1,
+          "pieces": [
+            " strawberry"
+          ]
+        },
+        {
+          "sample": " transformer",
+          "token_count": 3,
+          "pieces": [
+            " t",
+            "r",
+            "ansformer"
+          ]
+        },
+        {
+          "sample": " architecture",
+          "token_count": 1,
+          "pieces": [
+            " architecture"
+          ]
+        },
+        {
+          "sample": " representation",
+          "token_count": 2,
+          "pieces": [
+            " ",
+            "representation"
+          ]
+        },
+        {
+          "sample": " cognition",
+          "token_count": 1,
+          "pieces": [
+            " cognition"
+          ]
+        },
+        {
+          "sample": "123456",
+          "token_count": 1,
+          "pieces": [
+            "123456"
+          ]
+        },
+        {
+          "sample": "........",
+          "token_count": 1,
+          "pieces": [
+            "........"
+          ]
+        }
+      ]
+    }
+  ]
+}

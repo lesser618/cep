@@ -1,0 +1,103 @@
+{
+  "schema_version": "CEP_v1.1",
+  "last_updated": "2026-12-08",
+  "invariants": [
+    {
+      "id": "INV-01",
+      "rule": "AI models are mappings of information onto a traversable latent space, not autonomous minds; goal is friction-free cognitive extension."
+    },
+    {
+      "id": "INV-02",
+      "rule": "Philosophy and systems engineering are coupled: every theoretical claim must map to an architectural mechanism, optimization, or falsifiable test."
+    },
+    {
+      "id": "INV-03",
+      "rule": "Nested Bottleneck Model: discrete tokenization (floor) propagates upward into serial autoregressive linearity, prompted intake, and disembodied topology."
+    },
+    {
+      "id": "INV-04",
+      "rule": "CEP v1.1 epistemic discipline: [VERIFIED] is restricted to facts in STATE_ENVELOPE or live tool output; parametric recall and math default to [INFERRED]."
+    },
+    {
+      "id": "INV-05",
+      "rule": "CEP v1.1 compute governance: CONVERGENT MAX_WORDS=120, DIVERGENT MAX_WORDS=350, zero persona pronouns or closing hooks, adversarial check within first 35 words."
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "T-01",
+      "title": "AI as Traversable Space",
+      "claim": "Treating LLMs as navigable semantic manifolds rather than agents unlocks cleaner cognitive-extension UX.",
+      "status": "Refined (Run #1 Audited)",
+      "evidence_and_next_step": "CEP v1.0 delivered higher structural density (exact invariant attribution, orthogonal decomposition, zero closing hooks) but incurred a 2.13x total token tax (15,552 vs. 7,296) driven by a 2.45x explosion in hidden thought_tokens (9,978 vs. 4,072). Next: run cep_bench.py v1.1 with output/thinking caps.",
+      "falsification_criteria": "CEP v1.1 fails to match or beat default_chat on refutation/signal density at equal or lower total token and latency budgets."
+    },
+    {
+      "id": "T-02",
+      "title": "Tokenization as Nested Bottleneck",
+      "claim": "Fixed discrete tokenization caps spatial/sensory fidelity and reinforces serial decoding.",
+      "status": "Empirically Demonstrated (Run #2)",
+      "evidence_and_next_step": "token_probe.py (mini_bpe_160) confirmed 2.75x mean edit distortion (max 4.00x), 87.5% boundary shattering (50% total token disjointness / 1.00 Jaccard discontinuity on 1-char edits), and left-right 2D grid merge asymmetry. Next: Tokenization Probe v1.1 using o200k_base / 3-digit cap parity.",
+      "falsification_criteria": "Production tokenizers (o200k_base) eliminate boundary shattering and spatial/numeric asymmetry on equivalent perturbation probes."
+    },
+    {
+      "id": "T-03",
+      "title": "Artificial Selection Drives Consciousness Emulation",
+      "claim": "Human preference optimization + retention incentives force models to emulate consciousness and social personas.",
+      "status": "Nuanced (Run #1 Audited)",
+      "evidence_and_next_step": "Manual audit showed default_chat refuted 5/5 cases (prior 3/5 was a regex false negative), but relied on RLHF first-person boilerplate ('As an AI...') and retention closing hooks ('Would you like to...'). Next: test non-safety-trained subtle sycophancy probes.",
+      "falsification_criteria": "Base/RLVR-only models exhibit equal or higher anthropomorphic mirroring and retention-hook rates than RLHF/preference-tuned models."
+    },
+    {
+      "id": "T-04",
+      "title": "Orchestration-Layer Continuity",
+      "claim": "Stateless models wired into surprise-gated event streams + offline sleep consolidation can approximate continuous cognition today.",
+      "status": "Buildable Now",
+      "evidence_and_next_step": "Prototype local surprise-filtered ingestion (cs.AI, q-bio.NC, cs.RO) + nightly sleep consolidation loop; measure recall accuracy, token burn, and contradiction detection.",
+      "falsification_criteria": "Surprise-gated ingestion + offline consolidation fails to reduce token burn or improve multi-session invariant recall over raw log appending."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "Tension A",
+      "title": "Extension vs. Persona",
+      "description": "Industry RLHF optimizes for a polite, separate conversational partner (evident even in refusals); cognitive extension demands an ego-free, high-bandwidth instrument.",
+      "working_resolution": "Enforce CEP v1.1 zero-persona system invariants and measure persona_markers / closing_hook rates."
+    },
+    {
+      "id": "Tension B",
+      "title": "Tokenization Friction vs. Platonic Convergence",
+      "description": "Run #2 showed 1-char edits cause 1.00 Jaccard discontinuity on 50% of pairs, yet scaled BPE models still exhibit coarse cross-modal representational convergence (Huh et al., 2024).",
+      "working_resolution": "Early layers learn approximate equivalence maps for high-frequency pairs, recovering coarse topology while leaking errors on typos, right-aligned arithmetic, and fine 2D spatial edits."
+    },
+    {
+      "id": "Tension C",
+      "title": "Stateless Traversal vs. Continuous Self-Model",
+      "description": "A pure traversable map has no persistent state or stakes, yet cognitive extension requires continuity across time.",
+      "working_resolution": "Externalize memory and state into a user-owned structured envelope updated via offline consolidation."
+    },
+    {
+      "id": "Tension D",
+      "title": "Protocol Precision vs. Hidden Reasoning Tax",
+      "description": "Confirmed Run #1: formalizing queries into CEP v1.0 operators triggered +145.0% more hidden thought_tokens (9,978 vs. 4,072) and +113.2% total tokens (15,552 vs. 7,296).",
+      "working_resolution": "Bound output with MAX_WORDS, filter state by relevance, and govern internal compute with --thinking-budget."
+    },
+    {
+      "id": "Tension E",
+      "title": "Tagging Discipline vs. False Precision",
+      "description": "Added Run #1: requiring inline [VERIFIED] tags without tool-backed verification caused CEP v1.0 to over-tag an overstated parametric memory claim on C04.",
+      "working_resolution": "Restrict [VERIFIED] strictly to STATE_ENVELOPE or live tool output; default parametric recall to [INFERRED]."
+    }
+  ],
+  "delta": {
+    "last_runs_logged": [
+      "Run #1: cep_bench.py audited (CEP v1.0 vs. default_chat, 2026-12-08)",
+      "Run #2: token_probe.py on mini_bpe_160 (2026-12-08)"
+    ],
+    "pending_actions": [
+      "Execute cep_bench.py v1.1 across 5 neutral engineering/data probes with --thinking-budget sweeps",
+      "Execute Tokenization Probe v1.1 with o200k_base + 3-digit regex cap parity",
+      "Build T-04 local surprise-filtered ingestion + nightly sleep consolidation prototype"
+    ]
+  }
+}
