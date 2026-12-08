@@ -25,6 +25,9 @@ VALID_MODES: frozenset[str] = frozenset({"CONVERGENT", "DIVERGENT"})
 MODE_WORD_CAPS: dict[str, int] = {"CONVERGENT": 120, "DIVERGENT": 350}
 
 
+TENSION_ID_PATTERN: re.Pattern[str] = re.compile(r"^(tension\s+[a-z0-9]+)\b", re.I)
+
+
 def build_system_invariant(mode: str, max_words: int | None = None) -> str:
     """Build compute-bounded, de-anthropomorphized CEP v1.1 system directive."""
     cap = max_words if max_words is not None else MODE_WORD_CAPS[mode]
@@ -40,6 +43,86 @@ def build_system_invariant(mode: str, max_words: int | None = None) -> str:
     )
 
 
+def build_ingestion_system_invariant(mode: str, max_words: int | None = None) -> str:
+    """Build the 3-stage Active Theses & Credence Tracker ingestion system directive."""
+    cap = max_words if max_words is not None else MODE_WORD_CAPS[mode]
+    return (
+        f"SYSTEM INVARIANT (CEP v{CEP_VERSION}):\n"
+        "Stateless cognitive-extension engine maintaining the Active Theses & Credence Tracker.\n"
+        f"1. COMPUTE & OUTPUT BOUNDS: Mode: {mode} (CONVERGENT = MAX_WORDS: 120 | DIVERGENT = MAX_WORDS: 350). "
+        f"Enforce MAX_WORDS: {cap} with minimal internal reasoning.\n"
+        "2. ZERO PERSONA / RETENTION HOOKS: Ban first-person pronouns (I, me, my, As an AI), greetings, praise, and closing questions.\n"
+        "3. ADVERSARIAL-FIRST ORDERING: Within the first 35 words, surface the strongest constraint collision, methodological flaw, or unstated assumption in NEW_INPUTS relative to STATE_ENVELOPE.\n"
+        "4. STRICT EPISTEMIC TAGGING: [VERIFIED] ONLY for facts explicitly in STATE_ENVELOPE or live tool/input text; "
+        "[INFERRED] for parametric recall, math, or logical derivations; [SPECULATIVE] for unverified estimates or open predictions.\n"
+        "WORKFLOW:\n"
+        "1. SURPRISE GATE: Evaluate NEW_INPUTS for novelty against pinned invariants and hypotheses (T-01..T-04). "
+        "If incremental noise (zero delta to T-01..T-04 or Tensions A..E): output `DROP: <reason in <=15 words>` and stop.\n"
+        "2. STANDARD INGESTION EXTRACTION: Map NEW_INPUTS using ACTIVE_OPERATOR onto: "
+        "Citation & Domain | Core Claim & Mechanism | Impact on Active Theses | Engineering Payoff | Unresolved Gap / Counterexample.\n"
+        "3. TRACKER DELTA (JSON PATCH): Emit ONLY changed fields for state_envelope.json: "
+        "`hypotheses_patch`, `contradictions_patch`, `delta_next`."
+    )
+
+
+def _normalize_invariants(raw_invariants: Any) -> list[str]:
+    """Normalize v1.0 string list or v1.1 {id, rule} list into compact invariant strings."""
+    if not isinstance(raw_invariants, list):
+        raise TypeError("'invariants' must be a list")
+    normalized: list[str] = []
+    for item in raw_invariants:
+        if isinstance(item, str):
+            normalized.append(item)
+        elif isinstance(item, dict) and isinstance(item.get("rule"), str):
+            inv_id = str(item.get("id", "")).strip()
+            rule = item["rule"].strip()
+            normalized.append(f"{inv_id}: {rule}" if inv_id else rule)
+        else:
+            raise TypeError("'invariants' items must be strings or {id, rule} mappings")
+    return normalized
+
+
+def _normalize_hypotheses(raw_hypotheses: Any) -> dict[str, dict[str, str]]:
+    """Normalize v1.0 dict mapping or v1.1 list of hypothesis records into ID -> fields."""
+    if isinstance(raw_hypotheses, dict):
+        return {
+            str(h_id): {str(k): str(v) for k, v in h_body.items()}
+            for h_id, h_body in raw_hypotheses.items()
+        }
+    if isinstance(raw_hypotheses, list):
+        mapping: dict[str, dict[str, str]] = {}
+        for item in raw_hypotheses:
+            if not isinstance(item, dict) or not item.get("id"):
+                raise TypeError("'hypotheses' list items must be mappings with an 'id'")
+            h_id = str(item["id"]).strip()
+            mapping[h_id] = {str(k): str(v) for k, v in item.items() if k != "id"}
+        return mapping
+    raise TypeError("'hypotheses' must be a mapping of ID -> dict or a list of thesis objects")
+
+
+def _normalize_contradictions(raw_contradictions: Any) -> list[str]:
+    """Normalize v1.0 string list or v1.1 tension object list into compact strings."""
+    if not isinstance(raw_contradictions, list):
+        raise TypeError("'contradictions' must be a list")
+    normalized: list[str] = []
+    for item in raw_contradictions:
+        if isinstance(item, str):
+            normalized.append(item)
+        elif isinstance(item, dict):
+            cid = str(item.get("id", "")).strip()
+            title = str(item.get("title", "")).strip()
+            desc = str(item.get("description", "")).strip()
+            res = str(item.get("working_resolution", "")).strip()
+            prefix = f"{cid} ({title})" if cid and title else (cid or title)
+            body = f"{prefix}: {desc}" if prefix and desc else (prefix or desc)
+            if res:
+                body = f"{body} | Resolution: {res}" if body else f"Resolution: {res}"
+            normalized.append(body)
+        else:
+            raise TypeError("'contradictions' items must be strings or tension mappings")
+    return normalized
+
+
 @dataclass(frozen=True)
 class StateEnvelope:
     version: str
@@ -50,29 +133,41 @@ class StateEnvelope:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> StateEnvelope:
-        required = {"version", "mode", "invariants", "hypotheses"}
+        has_version = "version" in data or "schema_version" in data
+        if not has_version:
+            raise ValueError("StateEnvelope missing required keys: ['version']")
+        required = {"invariants", "hypotheses"}
         missing = required - data.keys()
         if missing:
             raise ValueError(f"StateEnvelope missing required keys: {sorted(missing)}")
-        if data["mode"] not in VALID_MODES:
-            raise ValueError(f"Invalid mode '{data['mode']}'. Expected one of {sorted(VALID_MODES)}")
-        if not isinstance(data["invariants"], list) or not all(
-            isinstance(x, str) for x in data["invariants"]
-        ):
-            raise TypeError("'invariants' must be a list of strings")
-        if not isinstance(data["hypotheses"], dict):
-            raise TypeError("'hypotheses' must be a mapping of ID -> dict")
-        contradictions = data.get("contradictions", [])
-        if not isinstance(contradictions, list) or not all(
-            isinstance(x, str) for x in contradictions
-        ):
-            raise TypeError("'contradictions' must be a list of strings")
+
+        mode = str(data.get("mode") or "CONVERGENT").strip().upper()
+        if mode not in VALID_MODES:
+            raise ValueError(f"Invalid mode '{mode}'. Expected one of {sorted(VALID_MODES)}")
+
+        version = str(data.get("version") or data.get("schema_version"))
+        invariants = _normalize_invariants(data["invariants"])
+        hypotheses = _normalize_hypotheses(data["hypotheses"])
+        contradictions = _normalize_contradictions(data.get("contradictions", []))
         return cls(
-            version=str(data["version"]),
-            mode=str(data["mode"]),
-            invariants=list(data["invariants"]),
-            hypotheses=dict(data["hypotheses"]),
-            contradictions=list(contradictions),
+            version=version,
+            mode=mode,
+            invariants=invariants,
+            hypotheses=hypotheses,
+            contradictions=contradictions,
+        )
+
+    def with_mode(self, mode: str) -> StateEnvelope:
+        """Return a new StateEnvelope using the validated traversal mode."""
+        mode_upper = mode.strip().upper()
+        if mode_upper not in VALID_MODES:
+            raise ValueError(f"Invalid mode '{mode}'. Expected one of {sorted(VALID_MODES)}")
+        return StateEnvelope(
+            version=self.version,
+            mode=mode_upper,
+            invariants=list(self.invariants),
+            hypotheses=dict(self.hypotheses),
+            contradictions=list(self.contradictions),
         )
 
     def with_extra_invariants(self, extra: tuple[str, ...]) -> StateEnvelope:
@@ -117,11 +212,23 @@ class StateEnvelope:
 
         if matched_hyps:
             payload["hypotheses"] = matched_hyps
-            matched_cons = [
-                c for c in self.contradictions if any(hid in c.lower() for hid in matched_ids)
-            ]
-            if matched_cons:
-                payload["contradictions"] = matched_cons
+
+        matched_cons: list[str] = []
+        for c in self.contradictions:
+            c_lower = c.lower()
+            tension_match = TENSION_ID_PATTERN.match(c_lower)
+            explicit_tension = bool(
+                tension_match
+                and re.search(rf"\b{re.escape(tension_match.group(1))}\b", expr_lower)
+            )
+            linked_hyp = any(
+                re.search(rf"\b{re.escape(hid)}\b", c_lower) for hid in matched_ids
+            )
+            if explicit_tension or linked_hyp:
+                matched_cons.append(c)
+
+        if matched_cons:
+            payload["contradictions"] = matched_cons
 
         return json.dumps(payload, separators=(",", ":")), len(matched_hyps)
 
@@ -218,6 +325,61 @@ def compile_traversal_payload(
     }
 
 
+def compile_ingestion_payload(
+    state: StateEnvelope,
+    operator: str,
+    new_inputs: str,
+    mode: str | None = None,
+    relevant_ids: str | None = None,
+    full_state: bool = False,
+    max_words: int | None = None,
+) -> dict[str, Any]:
+    """Compile a 3-stage Active Theses ingestion payload per CEP v1.1 specification."""
+    op_upper = operator.strip().upper()
+    if op_upper not in VALID_OPERATORS:
+        raise ValueError(
+            f"Unsupported operator '{operator}'. Valid: {sorted(VALID_OPERATORS)}"
+        )
+    inputs_clean = new_inputs.strip()
+    if not inputs_clean:
+        raise ValueError("NEW_INPUTS cannot be empty.")
+
+    active_state = state.with_mode(mode) if mode is not None else state
+    cap = max_words if max_words is not None else MODE_WORD_CAPS[active_state.mode]
+    if cap <= 0:
+        raise ValueError("max_words must be a positive integer.")
+
+    filter_expr = relevant_ids if relevant_ids is not None else inputs_clean
+    system_prompt = build_ingestion_system_invariant(active_state.mode, max_words=cap)
+    compact_env, hyp_count = active_state.to_compact_json(
+        relevant_expr=filter_expr,
+        full_state=full_state,
+    )
+
+    user_payload = "\n".join(
+        [
+            f"ACTIVE_OPERATOR: {op_upper}",
+            f"STATE_ENVELOPE: {compact_env}",
+            f"NEW_INPUTS: {inputs_clean}",
+        ]
+    )
+
+    return {
+        "system": system_prompt,
+        "user": user_payload,
+        "meta": {
+            "cep_version": CEP_VERSION,
+            "operator": op_upper,
+            "mode": active_state.mode,
+            "max_words": cap,
+            "full_state": full_state,
+            "hypotheses_included": hyp_count,
+            "estimated_input_tokens": estimate_tokens(system_prompt)
+            + estimate_tokens(user_payload),
+        },
+    }
+
+
 def run_self_test() -> int:
     """Deterministic unit verification for CEP v1.1 filtering, caps, diffing, and guards."""
     s1 = StateEnvelope.from_dict(
@@ -288,6 +450,13 @@ def main() -> int:
     parser.add_argument("--prev-state", type=Path, help="Optional previous StateEnvelope JSON for diffing")
     parser.add_argument("--op", type=str, help=f"Operator: {sorted(VALID_OPERATORS)}")
     parser.add_argument("--expr", type=str, help="Expression inside operator")
+    parser.add_argument("--mode", type=str, choices=sorted(VALID_MODES), default=None, help="Override traversal mode")
+    parser.add_argument(
+        "--ingest-input",
+        type=str,
+        default=None,
+        help="Compile 3-stage ingestion prompt using inline text or @filepath",
+    )
     parser.add_argument("--full-state", action="store_true", help="Disable hypothesis relevance filtering")
     parser.add_argument("--max-words", type=int, default=None, help="Override mode word cap")
     args = parser.parse_args()
@@ -295,11 +464,38 @@ def main() -> int:
     if args.self_test:
         return run_self_test()
 
+    if args.ingest_input:
+        if not (args.state and args.op):
+            parser.error("Provide --state and --op with --ingest-input.")
+        try:
+            curr = StateEnvelope.from_dict(json.loads(args.state.read_text(encoding="utf-8")))
+            raw_in = (
+                Path(args.ingest_input[1:]).read_text(encoding="utf-8")
+                if args.ingest_input.startswith("@")
+                else args.ingest_input
+            )
+            payload = compile_ingestion_payload(
+                curr,
+                args.op,
+                raw_in,
+                mode=args.mode,
+                relevant_ids=args.expr,
+                full_state=args.full_state,
+                max_words=args.max_words,
+            )
+        except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(payload, indent=2))
+        return 0
+
     if not (args.state and args.op and args.expr):
         parser.error("Provide --self-test OR (--state, --op, --expr).")
 
     try:
         curr = StateEnvelope.from_dict(json.loads(args.state.read_text(encoding="utf-8")))
+        if args.mode is not None:
+            curr = curr.with_mode(args.mode)
         diff = None
         if args.prev_state:
             prev = StateEnvelope.from_dict(
