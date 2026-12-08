@@ -1045,16 +1045,22 @@ def consolidate_tracker(
         tp_reports = track_b["token_probe"]["data"].get("reports", [])
         d3 = next((r["summary"] for r in tp_reports if r["tokenizer"] == "mini_bpe_160_d3"), None)
         d3_r = next((r["summary"] for r in tp_reports if r["tokenizer"] == "mini_bpe_160_d3_ralign"), None)
-        if d3 and d3_r:
+        d1 = next((r["summary"] for r in tp_reports if r["tokenizer"] == "mini_bpe_160_d1"), None)
+        if d3 and d3_r and d1:
             log_odds_shifts["T-02"] += 0.25
             runs_logged.append(
-                f"Run #5 ({track_b['token_probe']['file']}): mini_bpe_160_d3 amb_slots={d3['ambiguous_right_digit_slots']} ripple={d3['grid_single_cell_ripple']} vs d3_ralign amb_slots={d3_r['ambiguous_right_digit_slots']} ripple={d3_r['grid_single_cell_ripple']}"
+                f"Run #5 ({track_b['token_probe']['file']}): "
+                f"d3 amb_slots={d3['ambiguous_right_digit_slots']} ripple={d3['grid_single_cell_ripple']}, "
+                f"d3_ralign amb_slots={d3_r['ambiguous_right_digit_slots']}, "
+                f"d1 amb_slots={d1['ambiguous_right_digit_slots']} ripple={d1['grid_single_cell_ripple']}"
             )
             hyp_patch["T-02"] = {
                 "status": "Empirically Demonstrated (Token Probe v1.1)",
                 "evidence_append": (
-                    f"Run #5 verified o200k-style \\d{{1,3}} cap (mini_bpe_160_d3) still yields {d3['ambiguous_right_digit_slots']} ambiguous right-digit slots "
-                    f"and +{d3['grid_single_cell_ripple']} 2D ripple; right-alignment removes digit drift (0 slots) yet keeps +{d3_r['grid_single_cell_ripple']} spatial ripple."
+                    f"Run #5 verified o200k-style \\d{{1,3}} cap (mini_bpe_160_d3) yields {d3['ambiguous_right_digit_slots']} ambiguous slot "
+                    f"and {d3['multidigit_power_collisions']} power collisions; right-aligned d3_ralign still splits infrequent 3-digit blocks "
+                    f"({d3_r['ambiguous_right_digit_slots']} slots); single-digit d1 achieves {d1['ambiguous_right_digit_slots']} numeric slots "
+                    f"yet retains +{d1['grid_single_cell_ripple']} 2D spatial ripple."
                 ),
             }
 

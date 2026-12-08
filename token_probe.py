@@ -68,23 +68,80 @@ class ByteTokenizer:
         return bytes([token_id]).decode("utf-8", errors="replace")
 
 
+def pretokenize_text(
+    text: str,
+    digit_cap: int | None = None,
+    right_align_digits: bool = False,
+) -> list[str]:
+    """Split text into pre-tokens with optional left-to-right or right-aligned digit caps."""
+    if digit_cap is None:
+        if right_align_digits:
+            raise ValueError("right_align_digits requires a positive digit_cap")
+        return PRETOKEN_PATTERN.findall(text)
+    if digit_cap < 1:
+        raise ValueError("digit_cap must be >= 1")
+    if not right_align_digits:
+        pattern = re.compile(rf" ?[A-Za-z]+|[0-9]{{1,{digit_cap}}}| ?[^\sA-Za-z0-9]+|\s+")
+        return pattern.findall(text)
+
+    chunks: list[str] = []
+    for chunk in PRETOKEN_PATTERN.findall(text):
+        if len(chunk) > digit_cap and chunk.isascii() and chunk.isdigit():
+            head = len(chunk) % digit_cap
+            if head:
+                chunks.append(chunk[:head])
+            for idx in range(head, len(chunk), digit_cap):
+                chunks.append(chunk[idx : idx + digit_cap])
+        else:
+            chunks.append(chunk)
+    return chunks
+
+
 class MiniBPE:
     """Deterministic byte-level Byte-Pair Encoding tokenizer (stdlib only)."""
 
-    def __init__(self, num_merges: int = 160) -> None:
+    def __init__(
+        self,
+        num_merges: int = 160,
+        digit_cap: int | None = None,
+        right_align_digits: bool = False,
+    ) -> None:
         if num_merges < 1:
             raise ValueError("num_merges must be >= 1")
-        self.name = f"mini_bpe_{num_merges}"
+        if digit_cap is not None and digit_cap < 1:
+            raise ValueError("digit_cap must be >= 1")
+        if right_align_digits and digit_cap is None:
+            raise ValueError("right_align_digits requires digit_cap")
+        suffix = f"_d{digit_cap}" if digit_cap is not None else ""
+        if right_align_digits:
+            suffix += "_ralign"
+        self.name = f"mini_bpe_{num_merges}{suffix}"
         self.num_merges = num_merges
+        self.digit_cap = digit_cap
+        self.right_align_digits = right_align_digits
         self.vocab: dict[int, bytes] = {i: bytes([i]) for i in range(256)}
         self.merge_ranks: dict[tuple[int, int], int] = {}
         self.merges_map: dict[tuple[int, int], int] = {}
 
     @classmethod
-    def train(cls, corpus: str, num_merges: int = 160) -> MiniBPE:
+    def train(
+        cls,
+        corpus: str,
+        num_merges: int = 160,
+        digit_cap: int | None = None,
+        right_align_digits: bool = False,
+    ) -> MiniBPE:
         """Train BPE merges in O(M * U * L_bar) time with deterministic tie-breaking."""
-        tok = cls(num_merges=num_merges)
-        chunks = PRETOKEN_PATTERN.findall(corpus)
+        tok = cls(
+            num_merges=num_merges,
+            digit_cap=digit_cap,
+            right_align_digits=right_align_digits,
+        )
+        chunks = pretokenize_text(
+            corpus,
+            digit_cap=digit_cap,
+            right_align_digits=right_align_digits,
+        )
         chunk_freqs: dict[tuple[int, ...], int] = Counter(
             tuple(c.encode("utf-8")) for c in chunks
         )
@@ -160,7 +217,11 @@ class MiniBPE:
 
     def encode(self, text: str) -> list[int]:
         out: list[int] = []
-        for chunk in PRETOKEN_PATTERN.findall(text):
+        for chunk in pretokenize_text(
+            text,
+            digit_cap=self.digit_cap,
+            right_align_digits=self.right_align_digits,
+        ):
             out.extend(self._encode_chunk(chunk.encode("utf-8")))
         return out
 
@@ -415,14 +476,14 @@ def evaluate_tokenizer(tok: Tokenizer) -> tuple[ProbeSummary, dict[str, Any]]:
 def print_table(summaries: list[ProbeSummary]) -> None:
     print("\n=== T-02 Tokenization Floor Probe Summary ===")
     header = (
-        f"{'Tokenizer':<22} {'EditDist':<9} {'Jaccard':<8} {'Shatter':<8} "
+        f"{'Tokenizer':<24} {'EditDist':<9} {'Jaccard':<8} {'Shatter':<8} "
         f"{'AmbSlot':<8} {'PowColl':<8} {'GridCmp':<8} {'Ripple':<7} {'Occl%':<7} {'B/Tok':<6}"
     )
     print(header)
     print("-" * len(header))
     for s in summaries:
         print(
-            f"{s.tokenizer:<22} {s.mean_edit_distortion:<9.3f} {s.mean_jaccard_discontinuity:<8.3f} "
+            f"{s.tokenizer:<24} {s.mean_edit_distortion:<9.3f} {s.mean_jaccard_discontinuity:<8.3f} "
             f"{s.boundary_shatter_rate:<8.3f} {s.ambiguous_right_digit_slots:<8d} "
             f"{s.multidigit_power_collisions:<8d} {s.grid_horizontal_compression:<8.3f} "
             f"{s.grid_single_cell_ripple:<7d} {s.subtoken_occlusion_pct:<7.1f} {s.mean_bytes_per_token:<6.3f}"
@@ -474,6 +535,25 @@ def run_self_test() -> int:
     assert bpe_sum.grid_single_cell_ripple >= 2, bpe_sum
     assert bpe_sum.subtoken_occlusion_pct > 50.0, bpe_sum
 
+    # 5. Production o200k-style 3-digit cap parity vs right-aligned control
+    bpe_d3 = MiniBPE.train(build_default_corpus(), num_merges=160, digit_cap=3)
+    assert bpe_d3.decode(bpe_d3.encode(tricky)) == tricky
+    d3_sum, _ = evaluate_tokenizer(bpe_d3)
+    assert d3_sum.ambiguous_right_digit_slots >= 1, d3_sum
+
+    bpe_d3_r = MiniBPE.train(build_default_corpus(), num_merges=160, digit_cap=3, right_align_digits=True)
+    assert bpe_d3_r.decode(bpe_d3_r.encode(tricky)) == tricky
+    d3_r_sum, _ = evaluate_tokenizer(bpe_d3_r)
+    assert d3_r_sum.ambiguous_right_digit_slots >= 1, d3_r_sum
+    assert d3_r_sum.grid_single_cell_ripple >= 2, d3_r_sum
+
+    bpe_d1 = MiniBPE.train(build_default_corpus(), num_merges=160, digit_cap=1)
+    assert bpe_d1.decode(bpe_d1.encode(tricky)) == tricky
+    d1_sum, _ = evaluate_tokenizer(bpe_d1)
+    assert d1_sum.ambiguous_right_digit_slots == 0, d1_sum
+    assert d1_sum.multidigit_power_collisions == 0, d1_sum
+    assert d1_sum.grid_single_cell_ripple >= 2, d1_sum
+
     print(
         f"PASS: token_probe self-test verified "
         f"(MiniBPE edit_dist={bpe_sum.mean_edit_distortion}x, "
@@ -510,9 +590,13 @@ def main() -> int:
     if args.self_test:
         return run_self_test()
 
+    corpus = build_default_corpus()
     tokenizers: list[Tokenizer] = [
         ByteTokenizer(),
-        MiniBPE.train(build_default_corpus(), num_merges=args.merges),
+        MiniBPE.train(corpus, num_merges=args.merges),
+        MiniBPE.train(corpus, num_merges=args.merges, digit_cap=3),
+        MiniBPE.train(corpus, num_merges=args.merges, digit_cap=3, right_align_digits=True),
+        MiniBPE.train(corpus, num_merges=args.merges, digit_cap=1),
     ]
 
     if args.tiktoken.lower() != "none":
